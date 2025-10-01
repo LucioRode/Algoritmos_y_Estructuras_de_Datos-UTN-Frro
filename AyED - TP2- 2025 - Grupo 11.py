@@ -3,9 +3,11 @@ import getpass
 import datetime
 from datetime import datetime
 import os
+import os.path
+import io
+import pickle
 
-# VARIABLES
-varpausa = ""
+#Borrar Desde acá===================================================================================================================
 user_db = ["admin@ventaspasajes777.com",
            "ceo1@ventaspasajes777.com",
            "ceo2@ventaspasajes777.com",
@@ -39,28 +41,6 @@ roluser_db = ["administrador",
               "",
               ""
               ]
-roles = ["administrador", "ceo", "usuario"]   #  VERIFICAR SI SE USA, SINO BORAR ARRAY
-rojo = "\033[31m"
-amarillo = "\033[43m"
-verde = "\033[92m"
-reset = "\033[0m"
-errorlog = 0
-loggueado = False
-user = ""
-password = ""
-codAerolinea = 0
-nombreAerolinea = ""
-codigoIATA = ""
-descripcionAerolinea = ""
-mayor = 0
-mayorCodPais = ""
-menor = 0
-menorCodPais = ""
-contArg = 0
-contChi = 0
-contBra = 0
-mayorCodPais = ""
-menorCodPais = ""
 novedades_db = []
 aerolineas_mtz = [[""]*5 for i in range(20)]
 nov_cod = [1,2,3,4,5]
@@ -84,11 +64,106 @@ nov_fec_expira = ["2025-06-13",
                   ]
 fil_vuelos = 20
 col_vuelos = 6
-vuelos_mtz = [[""]*6 for i in range(20)]#
 col_precio = 20
+vuelos_mtz = [[""]*6 for i in range(20)]#
 preciosvuelos = [0 for _ in range(col_precio)]#
 asientos_mtz =[[""]*7 for _ in range(800)]
+codAerolinea = 0
+nombreAerolinea = ""
+codigoIATA = ""
+descripcionAerolinea = ""
+#Borrar hasta acá===================================================================================================================
 
+# VARIABLES  ===========================================================================================================================
+varpausa = ""
+roles = ["administrador", "ceo", "usuario"]   #  VERIFICAR SI SE USA, SINO BORAR ARRAY
+rojo = "\033[31m"
+amarillo = "\033[43m"
+verde = "\033[92m"
+reset = "\033[0m"
+errorlog = 0
+loggueado = False
+user = ""
+password = ""
+mayor = 0
+mayorCodPais = ""
+menor = 0
+menorCodPais = ""
+contArg = 0
+contChi = 0
+contBra = 0
+mayorCodPais = ""
+menorCodPais = ""
+archFisicoAerolineas = "C:\\tp3\\aerolineas.dat"
+archFisicoNovedades = "C:\\tp3\\novedades.dat"
+archFisicoPromociones = "C:\\tp3\\promociones.dat"
+archFisicoReservas = "C:\\tp3\\reservas.dat"
+archFisicoUsuarios = "C:\\tp3\\usuarios.dat"
+archFisicoVuelos = "C:\\tp3\\vuelos.dat"
+
+# CLASES  ==============================================================================================================================
+
+class Usuarios :
+    def __init__(self):
+        #self.codUsuario = 0
+        self.nombreUsuario = ""
+        self.claveUsuario = ""
+        self.tipoUsuario = "" # Administrador, Ceo de Aerolinea, Usuario
+        self.emailUsuario = ""
+        self.telefonoUsuario = ""
+
+class Aerolineas :
+    def __init__(self):
+        #self.codAerolinea = 0
+        self.nombreAerolinea = ""
+        self.codigoIATA = ""
+        self.descripcionAerolinea = ""
+        self.codPais = ""
+        self.idAutor = 0
+
+class Vuelos :
+    def __init__(self):
+        #self.codVuelo = 0
+        self.codAerolinea = 0
+        self.origenVuelo = ""
+        self.destinoVuelo = ""
+        self.fechaSalidaVuelo = ""
+        self.horaSalidaVuelo = ""
+        self.preciosvuelos = 0
+        self.asientosDisponibles = 0
+        self.idAutor = 0
+
+class Reservas :
+    def __init__(self):
+        #self.codReserva = 0
+        self.codUsuario = 0
+        self.codVuelo = 0
+        self.fechaReserva= ""
+        self.estadoReserva = "" #Pendiente de Pago, Confirmada, Cancelada
+
+class Novedades :
+    def __init__(self):
+        #self.codNovedades = 0
+        self.textoNovedad = ""
+        self.fechaPublicacionNovedad = ""
+        self.fechaExpiracionNovedad = ""
+        self.idAutor = 0
+
+class Promociones :
+    def __init__(self):
+        #self.codPromocion = 0
+        self.descripcionPromocion = ""
+        self.descuentoPromocion = 0.00
+        self.codAerolinea = 0
+        self.estadoPromocion = "" # Pendiente, Aprobada, Denegada
+        self.idAutor = 0
+ 
+regAerolineas = Aerolineas()
+regNovedades = Novedades()
+regPromociones = Promociones()
+regReservas = Reservas()
+regUsuarios = Usuarios()
+regVuelos = Vuelos()
 
 #  FUNCIONES  ===========================================================================================================================
 
@@ -1614,44 +1689,120 @@ def accion(id) :
     elif roluser == "usuario" :
         accion_pasajero(id)
 
-def registro_usuarios() :
+def buscarUsuario(userName) :
+    global archLogicoUsuarios, regUsuarios
     
-    # Registro de usuario lo primero que haces es pedir usuario y buscarlo
-    # da error de usuario existente en caso de ya estar registrado
-    # sino avanza y pide contraseña
-    # Guardando todo en 3 arreglos...
+    archLogicoUsuarios = open(archFisicoUsuarios, "r+b")
     
-    # las validaciones son por ingreso de dato, eso quiere decir que no se pierdelo cargado,
-    # ya que el bucle esta por entrada de dato y no general como en los otros grupos
-    
-    global user_db, password_db, roluser_db, roles, rojo, verde, amarillo, reset
+    if tamArchivo != 0:
+        archLogicoUsuarios.seek(0,0)
+        regUsuarios = pickle.load(archLogicoUsuarios)
+        tamRegistro = int(archLogicoUsuarios.tell())
+        tamArchivo = int(os.path.getsize(archFisicoUsuarios))
+        cantRegistros = int(tamArchivo/tamRegistro)
+        
+        busqueda = True
+        while busqueda == True :
+            archLogicoUsuarios.seek(0,0)
+            regUsuarios = pickle.load(archLogicoUsuarios)
+            if regUsuarios.nombreUsuario == userName :
+                respuesta = True
+                busqueda = False
+    else :
+        respuesta = False
+        
+    archLogicoUsuarios.close()    
+    return(respuesta)
+
+def crearUsuario(rol) :
+    global roles, rojo, verde, amarillo, reset, roles, archFisicoUsuarios
     
     cleanScreen()
-
-    log_reg_user = True
-    while log_reg_user == True :
-        cleanScreen()
+    
+    archLogicoUsuarios = open(archFisicoUsuarios, "r+b")
+    tamarchivo = os.path.getsize(archFisicoUsuarios)
+    
+    wl_user = True
+    while wl_user == True :
         username = input("\nIngrese Usuario: ")
-        for i in range(10):
-            if user_db[i] == username:
-                print(f"{reset}{rojo}\n Usuario ingresado ya se encuentra Registrado {reset}")
-                existente = True
+
+        busqueda = buscarUsuario(username)
+        
+        longUser = len(username)
+
+        if longUser > 0 and busqueda == False : #
+            wl_user = False
+        else :
+            if busqueda == True :
+                print(f"{amarillo}{rojo}El Usuario ingresado se registrado{reset}")
                 pausa()
             else :
-                existente = False
+                print(f"{amarillo}{rojo}Ingrese Usuario Valido{reset}")
+                pausa()
             
-        if existente != True :
-            password = getpass.getpass("\nIngrese Contraseña: ")
-            for i in range(10):
-                if user_db[i] == "" :
-                    user_db[i] = username
-                    password_db[i] = password
-                    roluser_db[i] = roles[2]
-                    print(f"{reset}{verde}\n Usuario Registrado Correctamente {reset}")
-                    log_reg_user = False
-                    username = ""
-                    password = ""
-                    pausa()
+    cleanScreen()        
+    wl_pass = True
+    while wl_pass == True :
+        print("La contraseña debe contener entre 8 y 32 caracteres.")
+        password = getpass.getpass("\nIngrese Contraseña: ")
+        largo = len(password)
+        
+        if largo >= 8 and largo <= 32 :
+            wl_pass = False
+        else :
+            print(f"{amarillo}{rojo}La contraseña debe contener entre 8 y 32 caracteres.{reset}")
+            pausa()
+    
+    cleanScreen()
+    wl_email = True
+    while wl_email == True :
+        email = input("\nIngrese E-mail: ")
+        if "@" in email :
+            wl_email = False
+        else : 
+            print(f"{amarillo}{rojo}Ingrese un Email Valido.{reset}")
+            pausa()
+    
+    cleanScreen()
+    wl_phone = True
+    while wl_phone == True :
+        phone = input("\nIngrese Telefono: ")
+        largo = len(phone)
+            
+        if largo == 10 :
+            wl_phone = False
+
+    cleanScreen()
+    wl_rol = True
+    while wl_rol == True:
+        
+        if rol == "admin" :
+            tipo = roles[0]
+            wl_rol = False
+        else :
+            print("1 - Ceo\n2 - Pasajero")
+            
+            try :
+                rolInput = int(input("Ingrese Rol: "))
+                if rolInput == 1 or rolInput == 2 :
+                    tipo = roles[rolInput]
+                    wl_rol= False
+                else:
+                    opcionValida()
+            except :
+                opcionValida()
+                
+    print("Aparentemente cargo el admin, ahora deberia confirmar datos")
+    pausa()
+
+def registro_usuarios() :
+    tamarchivo = os.path.getsize(archFisicoUsuarios)
+
+    if tamarchivo != 0 :
+        crearUsuario("crear")
+    else :
+        crearUsuario("admin")
+         
 
 def iniciosesion() :
     
@@ -1855,18 +2006,92 @@ def enConstruccion() :
     
     print(f"{rojo}{amarillo} ... En Construcción... {reset}")
     pausa()
+
+def confirmarDB() :
+    
+    global archFisicoAerolineas, archFisicoNovedades, archFisicoPromociones, archFisicoReservas, archFisicoUsuarios, archFisicoVuelos
+
+    valida_aerolineas = os.path.exists(archFisicoAerolineas)
+    valida_novedades = os.path.exists(archFisicoNovedades)
+    valida_promociones = os.path.exists(archFisicoPromociones)
+    valida_reservas = os.path.exists(archFisicoReservas)
+    valida_usuarios = os.path.exists(archFisicoUsuarios)
+    valida_vuelos = os.path.exists(archFisicoVuelos)
+        
+    if valida_aerolineas == False :
+        archLogicoAerolineas = open(archFisicoAerolineas, "w+b")
+        archLogicoAerolineas.close()
+        
+    if valida_novedades == False :
+        archLogicoNovedades = open(archFisicoNovedades, "w+b")
+        archLogicoNovedades.close()
+        
+    if valida_promociones == False :
+        archLogicoPromociones = open(archFisicoPromociones, "w+b")
+        archLogicoPromociones.close()
+
+    if valida_reservas == False :
+        archLogicoReservas = open(archFisicoReservas, "w+b")
+        archLogicoReservas.close()
+
+    if valida_usuarios == False  :
+        archLogicoUsuarios = open(archFisicoUsuarios, "w+b")
+        archLogicoUsuarios.close()
+        
+    if valida_vuelos == False :
+        archLogicoVuelos = open(archFisicoVuelos, "w+b")
+        archLogicoVuelos.close()
+
+def buscarUsuario(userName) :
+    global archLogicoUsuarios, regUsuarios
+    
+    contador = 0
+    archLogicoUsuarios = open(archFisicoUsuarios, "r+b") 
+    
+    tamArchivo = int(os.path.getsize(archFisicoUsuarios)) # pregunto tamaño del archivo
+
+    if tamArchivo != 0 :
+        archLogicoUsuarios.seek(0,0) #posiciono puntero al inicio del archivo
+        tamRegistro = int(archLogicoUsuarios.tell()) #pregunto donde esta el puntero para saber tamaño de registro
+        cantRegistros = int(tamArchivo/tamRegistro) #hago el calculo de cantidad de registros
+        
+        busqueda = True #bandera para buscador, reemplazando bucle for por un while
+        
+        archLogicoUsuarios.seek(0,0) #posiciono puntero al inicio del archivo
+        
+        while busqueda == True :
+            regUsuarios = pickle.load(archLogicoUsuarios)
+            userTraido = regUsuarios.nombreUsuario
+            contador = contador + 1
+            
+            if userTraido == userName :
+                respuesta = True
+                busqueda = False
+            
+    else :
+        respuesta = False
+        contador = -1
   
+    archLogicoUsuarios.close()
+    return(respuesta, contador)
+
+def funC1A() :
+    
+    pausa()
+
+
 # Inicio del sistema ===================================================================================================================
 
 iniciodesistema = True
 
 while iniciodesistema == True :
     cleanScreen()
+    confirmarDB()
     menu_inicio()
     
     preSelect = input("\nSeleccione una opción: ")
     
-    if preSelect == "1" or preSelect == "2" or preSelect == "3" :
+    if preSelect == "1" or preSelect == "2" or preSelect == "3" or preSelect == "C1A" :
         if preSelect == "1" :
             registro_usuarios()
         elif preSelect == "2" :
@@ -1875,12 +2100,14 @@ while iniciodesistema == True :
                 accion(id_user)
         elif preSelect == "3" :
             iniciodesistema = False
+        elif preSelect == "C1A" :
+            funC1A()
     else :
         opcionValida()
 
 #======================================================================================================================================
 #   ALGORITMOS Y ESTRUCTURAS DE DATOS
-#   ... TRABAJO PRACTICO N2 ...
+#   ... TRABAJO PRACTICO N3 ...
 #    Alumnos:
 #   Delgado Lucio Rodrigo, Legajo: 35915
 #   Falcone Gianella Agostina, Lejago: 56060
