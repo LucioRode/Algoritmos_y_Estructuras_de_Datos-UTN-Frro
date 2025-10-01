@@ -6,6 +6,7 @@ import os
 import os.path
 import io
 import pickle
+import time
 
 #Borrar Desde acá===================================================================================================================
 user_db = ["admin@ventaspasajes777.com",
@@ -111,6 +112,7 @@ class Usuarios :
         self.tipoUsuario = "" # Administrador, Ceo de Aerolinea, Usuario
         self.emailUsuario = ""
         self.telefonoUsuario = ""
+        self.estado = ""
 
 class Aerolineas :
     def __init__(self):
@@ -120,6 +122,7 @@ class Aerolineas :
         self.descripcionAerolinea = ""
         self.codPais = ""
         self.idAutor = 0
+        self.estado = ""
 
 class Vuelos :
     def __init__(self):
@@ -132,6 +135,7 @@ class Vuelos :
         self.preciosvuelos = 0
         self.asientosDisponibles = 0
         self.idAutor = 0
+        self.estado = ""
 
 class Reservas :
     def __init__(self):
@@ -140,6 +144,7 @@ class Reservas :
         self.codVuelo = 0
         self.fechaReserva= ""
         self.estadoReserva = "" #Pendiente de Pago, Confirmada, Cancelada
+        self.estado = ""
 
 class Novedades :
     def __init__(self):
@@ -148,6 +153,7 @@ class Novedades :
         self.fechaPublicacionNovedad = ""
         self.fechaExpiracionNovedad = ""
         self.idAutor = 0
+        self.estado = ""
 
 class Promociones :
     def __init__(self):
@@ -157,6 +163,7 @@ class Promociones :
         self.codAerolinea = 0
         self.estadoPromocion = "" # Pendiente, Aprobada, Denegada
         self.idAutor = 0
+        self.estado = ""
  
 regAerolineas = Aerolineas()
 regNovedades = Novedades()
@@ -1714,16 +1721,24 @@ def buscarUsuario(userName) :
     archLogicoUsuarios.close()    
     return(respuesta)
 
+def format_User(usuario) :
+    usuario.nombreUsuario = usuario.nombreUsuario.ljust(50," ")
+    usuario.claveUsuario = usuario.claveUsuario.ljust(8," ")
+    usuario.tipoUsuario = usuario.tipoUsuario.ljust(13," ")
+    usuario.emailUsuario = usuario.emailUsuario.ljust(100," ")
+    usuario.telefonoUsuario = usuario.telefonoUsuario.ljust(100," ")
+
+    return(usuario)
+
 def crearUsuario(rol) :
     global roles, rojo, verde, amarillo, reset, roles, archFisicoUsuarios
-    
-    cleanScreen()
-    
+
     archLogicoUsuarios = open(archFisicoUsuarios, "r+b")
     tamarchivo = os.path.getsize(archFisicoUsuarios)
     
     wl_user = True
     while wl_user == True :
+        cleanScreen()
         username = input("\nIngrese Usuario: ")
 
         busqueda = buscarUsuario(username)
@@ -1739,23 +1754,23 @@ def crearUsuario(rol) :
             else :
                 print(f"{amarillo}{rojo}Ingrese Usuario Valido{reset}")
                 pausa()
-            
-    cleanScreen()        
+
     wl_pass = True
     while wl_pass == True :
-        print("La contraseña debe contener entre 8 y 32 caracteres.")
+        cleanScreen()
+        print("\nLa contraseña debe contener entre 2 y 8 caracteres.")
         password = getpass.getpass("\nIngrese Contraseña: ")
         largo = len(password)
         
-        if largo >= 8 and largo <= 32 :
+        if largo >= 2 and largo <= 8 :
             wl_pass = False
         else :
-            print(f"{amarillo}{rojo}La contraseña debe contener entre 8 y 32 caracteres.{reset}")
+            print(f"{amarillo}{rojo}La contraseña debe contener entre 2 y 8 caracteres.{reset}")
             pausa()
     
-    cleanScreen()
     wl_email = True
     while wl_email == True :
+        cleanScreen()
         email = input("\nIngrese E-mail: ")
         if "@" in email :
             wl_email = False
@@ -1769,7 +1784,7 @@ def crearUsuario(rol) :
         phone = input("\nIngrese Telefono: ")
         largo = len(phone)
             
-        if largo == 10 :
+        if largo >= 10 :
             wl_phone = False
 
     cleanScreen()
@@ -1791,9 +1806,41 @@ def crearUsuario(rol) :
                     opcionValida()
             except :
                 opcionValida()
-                
-    print("Aparentemente cargo el admin, ahora deberia confirmar datos")
-    pausa()
+    
+    wl_confirmar = True
+    while wl_confirmar == True :
+        cleanScreen()
+        print("\n... CONFIRMACIÓN DE DATOS ...")
+        print("\nUsuario: ", username)
+        print("Rol: ", tipo)
+        print("E-mail: ", email)
+        print("Telefono: ", phone)
+        
+        confirma = input('\nIngrese "S" para confirmar "N" para cancelar.')
+        confirma = confirma.upper()
+        
+        if confirma == "S" or confirma == "N" :
+            if confirma == "S" :
+                usuario = Usuarios()
+                usuario.nombreUsuario = username
+                usuario.claveUsuario = password
+                usuario.tipoUsuario = tipo
+                usuario.emailUsuario = email
+                usuario.telefonoUsuario = phone
+                usuario.estado = "A"
+
+                usuario = format_User(usuario)
+
+                pickle.dump(usuario, archLogicoUsuarios)
+                archLogicoUsuarios.flush()
+                wl_confirmar = False
+  
+            else :
+                wl_confirmar = False
+        else :
+            opcionValida()
+    
+    archLogicoUsuarios.close()
 
 def registro_usuarios() :
     tamarchivo = os.path.getsize(archFisicoUsuarios)
@@ -1802,7 +1849,6 @@ def registro_usuarios() :
         crearUsuario("crear")
     else :
         crearUsuario("admin")
-         
 
 def iniciosesion() :
     
@@ -1995,6 +2041,9 @@ def pausa():
     global varpausa
     varpausa = input("\nPresione Enter para continuar")
 
+def pausa5Seg() :
+    time.sleep(5)
+
 def enConstruccion() :
     
 # ENCONSTRUCCION solo imprime en pantalla un cartel de aviso
@@ -2045,7 +2094,6 @@ def confirmarDB() :
 def buscarUsuario(userName) :
     global archLogicoUsuarios, regUsuarios
     
-    contador = 0
     archLogicoUsuarios = open(archFisicoUsuarios, "r+b") 
     
     tamArchivo = int(os.path.getsize(archFisicoUsuarios)) # pregunto tamaño del archivo
@@ -2062,7 +2110,6 @@ def buscarUsuario(userName) :
         while busqueda == True :
             regUsuarios = pickle.load(archLogicoUsuarios)
             userTraido = regUsuarios.nombreUsuario
-            contador = contador + 1
             
             if userTraido == userName :
                 respuesta = True
@@ -2070,10 +2117,9 @@ def buscarUsuario(userName) :
             
     else :
         respuesta = False
-        contador = -1
   
     archLogicoUsuarios.close()
-    return(respuesta, contador)
+    return(respuesta)
 
 def funC1A() :
     

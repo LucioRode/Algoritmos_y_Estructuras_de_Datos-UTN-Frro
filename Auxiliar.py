@@ -151,7 +151,8 @@ def buscarUsuario(userName) :
 
 
 
-
-confirmarDB()
-var = input("Hasta aca funciono")
+var = "administrador"
+largo = len(var)
+print(largo)
+var = input()
 
