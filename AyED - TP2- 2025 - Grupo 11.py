@@ -102,6 +102,10 @@ archFisicoReservas = "C:\\tp3\\reservas.dat"
 archFisicoUsuarios = "C:\\tp3\\usuarios.dat"
 archFisicoVuelos = "C:\\tp3\\vuelos.dat"
 
+emailUsuarioExiste = False
+resp_buscarUsuario_posicion = -1
+#resp_buscarUsuario_estado = False
+
 # CLASES  ==============================================================================================================================
 
 class Usuarios :
@@ -164,7 +168,7 @@ class Promociones :
         self.estadoPromocion = "" # Pendiente, Aprobada, Denegada
         self.idAutor = 0
         self.estado = ""
- 
+
 regAerolineas = Aerolineas()
 regNovedades = Novedades()
 regPromociones = Promociones()
@@ -1696,30 +1700,67 @@ def accion(id) :
     elif roluser == "usuario" :
         accion_pasajero(id)
 
-def buscarUsuario(userName) :
-    global archLogicoUsuarios, regUsuarios
+def buscarUsuario(userdado : str) :
+    
+    global archLogicoUsuarios, regUsuarios, resp_buscarUsuario_posicion
     
     archLogicoUsuarios = open(archFisicoUsuarios, "r+b")
+    tamArchivo = os.path.getsize(archFisicoUsuarios)
+    tamArchivo = int(tamArchivo)
     
-    if tamArchivo != 0:
-        archLogicoUsuarios.seek(0,0)
-        regUsuarios = pickle.load(archLogicoUsuarios)
-        tamRegistro = int(archLogicoUsuarios.tell())
-        tamArchivo = int(os.path.getsize(archFisicoUsuarios))
-        cantRegistros = int(tamArchivo/tamRegistro)
-        
-        busqueda = True
-        while busqueda == True :
-            archLogicoUsuarios.seek(0,0)
-            regUsuarios = pickle.load(archLogicoUsuarios)
-            if regUsuarios.nombreUsuario == userName :
-                respuesta = True
-                busqueda = False
+    resultado = False
+    
+    if tamArchivo == 0 :
+        resultado = False
+        resp_buscarUsuario_posicion = -1
     else :
-        respuesta = False
+        archLogicoUsuarios.seek(0,0) #posiciono puntero al inicio de archivo
+        regUsuarios = pickle.load(archLogicoUsuarios) #Traigo primer usuario
+        tamRegistro = archLogicoUsuarios.tell() #pregunto donde esta el puntero y guardo
+        tamArchivo = os.path.getsize(archFisicoUsuarios) #pregunto tamaño de archivo
+        tamArchivo = int(tamArchivo) #convierto en entero tamaño de archivo
+        cantRegistros = tamArchivo//tamRegistro #calculo cantidad de registros
         
-    archLogicoUsuarios.close()    
-    return(respuesta)
+        for i in range (0, cantRegistros) :
+            archLogicoUsuarios.seek(i*tamRegistro, 0)
+            regUsuarios = pickle.load(archLogicoUsuarios)
+            
+            nombreUsuario = str(regUsuarios.nombreUsuario)
+            userdado = str(userdado.ljust(50," "))
+            
+            if nombreUsuario == userdado :
+                resultado = True
+                resp_buscarUsuario_posicion = i
+
+            i = (i + 1)
+            
+    archLogicoUsuarios.close()
+    return(resultado)
+
+def buscarEmaildeUsuario(email) :
+    
+    global archLogicoUsuarios, regUsuarios, emailUsuarioExiste
+    
+    archLogicoUsuarios = open(archFisicoUsuarios, "r+b")
+    tamArchivo = os.path.getsize(archFisicoUsuarios)
+    tamArchivo = int(tamArchivo)
+    
+    if tamArchivo == 0 :
+        emailUsuarioExiste = False
+    else :
+        archLogicoUsuarios.seek(0,0) #posiciono puntero al inicio de archivo
+        regUsuarios = pickle.load(archLogicoUsuarios) #Traigo primer usuario
+        tamRegistro = archLogicoUsuarios.tell() #pregunto donde esta el puntero y guardo
+        tamArchivo = os.path.getsize(archFisicoUsuarios) #pregunto tamaño de archivo
+        tamArchivo = int(tamArchivo) #convierto en entero tamaño de archivo
+        cantRegistros = tamArchivo//tamRegistro #calculo cantidad de registros
+
+        for i in range (0, cantRegistros) : #recorro archivo buscando al usuario
+            archLogicoUsuarios.seek(i*tamRegistro, 0)
+            regUsuarios = pickle.load(archLogicoUsuarios)
+            nombreUsuario = regUsuarios.nombreUsuario
+
+    archLogicoUsuarios.close()
 
 def format_User(usuario) :
     usuario.nombreUsuario = usuario.nombreUsuario.ljust(50," ")
@@ -1731,25 +1772,23 @@ def format_User(usuario) :
     return(usuario)
 
 def crearUsuario(rol) :
-    global roles, rojo, verde, amarillo, reset, roles, archFisicoUsuarios
+    global roles, rojo, verde, amarillo, reset, roles, archFisicoUsuarios, resp_buscarUsuario_posicion, resp_buscarUsuario_estado
 
     archLogicoUsuarios = open(archFisicoUsuarios, "r+b")
-    tamarchivo = os.path.getsize(archFisicoUsuarios)
     
     wl_user = True
     while wl_user == True :
         cleanScreen()
-        username = input("\nIngrese Usuario: ")
-
-        busqueda = buscarUsuario(username)
         
-        longUser = len(username)
-
-        if longUser > 0 and busqueda == False : #
+        username = input("\nIngrese Usuario: ")
+        
+        buscar = buscarUsuario(username)
+        
+        if buscar == False :
             wl_user = False
         else :
-            if busqueda == True :
-                print(f"{amarillo}{rojo}El Usuario ingresado se registrado{reset}")
+            if buscar == True :
+                print(f"{amarillo}{rojo}El Usuario ingresado se ya encuentra registrado. {reset}")
                 pausa()
             else :
                 print(f"{amarillo}{rojo}Ingrese Usuario Valido{reset}")
@@ -1816,7 +1855,7 @@ def crearUsuario(rol) :
         print("E-mail: ", email)
         print("Telefono: ", phone)
         
-        confirma = input('\nIngrese "S" para confirmar "N" para cancelar.')
+        confirma = input('\nIngrese "S" para confirmar "N" para cancelar: ')
         confirma = confirma.upper()
         
         if confirma == "S" or confirma == "N" :
@@ -1830,7 +1869,8 @@ def crearUsuario(rol) :
                 usuario.estado = "A"
 
                 usuario = format_User(usuario)
-
+                
+                archLogicoUsuarios.seek(0,2)
                 pickle.dump(usuario, archLogicoUsuarios)
                 archLogicoUsuarios.flush()
                 wl_confirmar = False
@@ -1843,12 +1883,12 @@ def crearUsuario(rol) :
     archLogicoUsuarios.close()
 
 def registro_usuarios() :
-    tamarchivo = os.path.getsize(archFisicoUsuarios)
+    tamarchivo = int(os.path.getsize(archFisicoUsuarios))
 
-    if tamarchivo != 0 :
-        crearUsuario("crear")
-    else :
+    if tamarchivo == 0 :
         crearUsuario("admin")
+    else :
+        crearUsuario("crear")
 
 def iniciosesion() :
     
@@ -2041,8 +2081,8 @@ def pausa():
     global varpausa
     varpausa = input("\nPresione Enter para continuar")
 
-def pausa5Seg() :
-    time.sleep(5)
+def pausa3S() :
+    time.sleep(3)
 
 def enConstruccion() :
     
@@ -2091,40 +2131,84 @@ def confirmarDB() :
         archLogicoVuelos = open(archFisicoVuelos, "w+b")
         archLogicoVuelos.close()
 
-def buscarUsuario(userName) :
-    global archLogicoUsuarios, regUsuarios
-    
-    archLogicoUsuarios = open(archFisicoUsuarios, "r+b") 
-    
-    tamArchivo = int(os.path.getsize(archFisicoUsuarios)) # pregunto tamaño del archivo
-
-    if tamArchivo != 0 :
-        archLogicoUsuarios.seek(0,0) #posiciono puntero al inicio del archivo
-        tamRegistro = int(archLogicoUsuarios.tell()) #pregunto donde esta el puntero para saber tamaño de registro
-        cantRegistros = int(tamArchivo/tamRegistro) #hago el calculo de cantidad de registros
-        
-        busqueda = True #bandera para buscador, reemplazando bucle for por un while
-        
-        archLogicoUsuarios.seek(0,0) #posiciono puntero al inicio del archivo
-        
-        while busqueda == True :
-            regUsuarios = pickle.load(archLogicoUsuarios)
-            userTraido = regUsuarios.nombreUsuario
-            
-            if userTraido == userName :
-                respuesta = True
-                busqueda = False
-            
-    else :
-        respuesta = False
-  
-    archLogicoUsuarios.close()
-    return(respuesta)
-
 def funC1A() :
+    global archLogicoUsuarios, regUsuarios, resp_buscarUsuario_estado, resp_buscarUsuario_posicion
     
-    pausa()
+    wl_func1a = True
+    while wl_func1a == True :
+        cleanScreen()
+        print()
+        print("1 - Cambiar Rol de un Usuario")
+        print("2 - Cambiar Estado de un Usuario")
+        print("3 - Listar Usuarios")
+        print("4 - Salir")
 
+        var_input = input("\nIngrese opcion")
+        var_input = int(var_input)
+        
+        archLogicoUsuarios = open(archFisicoUsuarios, "r+b")
+        archLogicoUsuarios.seek(0,0) #posiciono puntero al inicio de archivo
+        regUsuarios = pickle.load(archLogicoUsuarios) #Traigo primer usuario
+        tamRegistro = archLogicoUsuarios.tell() #pregunto donde esta el puntero y guardo
+        tamArchivo = os.path.getsize(archFisicoUsuarios) #pregunto tamaño de archivo
+        tamArchivo = int(tamArchivo) #convierto en entero tamaño de archivo
+        cantRegistros = tamArchivo//tamRegistro #calculo cantidad de registros
+        
+        if var_input >= 1 and var_input <=4 :
+                
+        
+            print("==================================================================================")
+            print(" LISTADO DE USUARIOS REGISTRADOS")
+            print("==================================================================================")
+            print("{:<20} {:<13} {:<30} {:<15} {:<1}".format("USUARIO","ROL","EMAIL","TELEFONO","ESTADO"))
+            print("------------------------------------------------------------------------------------------------------")
+    
+            for i in range (0, cantRegistros) : #recorro archivo buscando al usuario
+                archLogicoUsuarios.seek(i*tamRegistro, 0)
+                regUsuarios = pickle.load(archLogicoUsuarios)
+                nombreUsuario = regUsuarios.nombreUsuario[:20]
+                tipoUsuario = regUsuarios.tipoUsuario
+                emailUsuario = regUsuarios.emailUsuario[:30]
+                telefonoUsuario = regUsuarios.telefonoUsuario[:15]
+                estado = regUsuarios.estado
+            
+                print("{:<20} {:<13} {:<30} {:<15} {:<1}".format(nombreUsuario, tipoUsuario, emailUsuario, telefonoUsuario, estado))
+    
+    archLogicoUsuarios.close()
+
+def listUsuarios() :
+    
+    cleanScreen()
+    
+    global archLogicoUsuarios, regUsuarios, resp_buscarUsuario_estado, resp_buscarUsuario_posicion
+    
+    archLogicoUsuarios = open(archFisicoUsuarios, "r+b")
+    archLogicoUsuarios.seek(0,0) #posiciono puntero al inicio de archivo
+    regUsuarios = pickle.load(archLogicoUsuarios) #Traigo primer usuario
+    tamRegistro = archLogicoUsuarios.tell() #pregunto donde esta el puntero y guardo
+    tamArchivo = os.path.getsize(archFisicoUsuarios) #pregunto tamaño de archivo
+    tamArchivo = int(tamArchivo) #convierto en entero tamaño de archivo
+    cantRegistros = tamArchivo//tamRegistro #calculo cantidad de registros
+    
+    print("==================================================================================")
+    print(" LISTADO DE USUARIOS REGISTRADOS")
+    print("==================================================================================")
+    print("{:<20} {:<13} {:<30} {:<15} {:<1}".format("USUARIO", "ROL","EMAIL","TELEFONO","ESTADO"))
+    print("------------------------------------------------------------------------------------------------------")
+    
+    for i in range (0, cantRegistros) : #recorro archivo buscando al usuario
+            archLogicoUsuarios.seek(i*tamRegistro, 0)
+            regUsuarios = pickle.load(archLogicoUsuarios)
+            nombreUsuario = regUsuarios.nombreUsuario[:20]
+            tipoUsuario = regUsuarios.tipoUsuario
+            emailUsuario = regUsuarios.emailUsuario[:30]
+            telefonoUsuario = regUsuarios.telefonoUsuario[:15]
+            estado = regUsuarios.estado
+            
+            print("{:<20} {:<13} {:<30} {:<15} {:<1}".format(nombreUsuario, tipoUsuario, emailUsuario, telefonoUsuario, estado))
+    
+    archLogicoUsuarios.close()
+    pausa()
 
 # Inicio del sistema ===================================================================================================================
 
@@ -2137,7 +2221,7 @@ while iniciodesistema == True :
     
     preSelect = input("\nSeleccione una opción: ")
     
-    if preSelect == "1" or preSelect == "2" or preSelect == "3" or preSelect == "C1A" :
+    if preSelect == "1" or preSelect == "2" or preSelect == "3" or preSelect == "C1A" or preSelect == "LU" :
         if preSelect == "1" :
             registro_usuarios()
         elif preSelect == "2" :
@@ -2148,6 +2232,8 @@ while iniciodesistema == True :
             iniciodesistema = False
         elif preSelect == "C1A" :
             funC1A()
+        elif preSelect == "LU" :
+            listUsuarios()
     else :
         opcionValida()
 
