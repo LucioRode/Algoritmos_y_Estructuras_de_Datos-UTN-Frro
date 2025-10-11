@@ -7,77 +7,15 @@ import os.path
 import io
 import pickle
 import time
+import random
 
 #Borrar Desde acá===================================================================================================================
-user_db = ["admin@ventaspasajes777.com",
-           "ceo1@ventaspasajes777.com",
-           "ceo2@ventaspasajes777.com",
-           "ceo3@ventaspasajes777.com",
-           "ceo4@ventaspasajes777.com",
-           "ceo5@ventaspasajes777.com",
-           "usuario1@ventaspasajes777.com",
-           "Usuario2@ventaspasajes777.com",
-           "",
-           ""
-           ]
-password_db = ["admin123",
-               "ceo123",
-               "ceo456",
-               "ceo456",
-               "ceo456",
-               "ceo456",
-               "usuario123",
-               "usuario456",
-               "",
-               "",
-               ]
-roluser_db = ["administrador",
-              "ceo",
-              "ceo",
-              "ceo",
-              "ceo",
-              "ceo",
-              "usuario",
-              "usuario",
-              "",
-              ""
-              ]
-novedades_db = []
-aerolineas_mtz = [[""]*5 for i in range(20)]
-nov_cod = [1,2,3,4,5]
-nov_tex = ["Debido a tareas de mantenimiento, el aeropuerto permanecerá cerrado el próximo domingo.",
-           "¡Felices fiestas! Ofrecemos un 10/100 descuento adicional en todos los vuelos para pasajeros Premium.",
-           "Recordamos a los pasajeros que deben llegar al aeropuerto con al menos 3 horas de anticipación.",
-           "",
-           "",
-           ]
-nov_fec_public = ["2025-05-13",
-                  "2025-05-17",
-                  "2025-05-05",
-                  "",
-                  ""
-                  ]
-nov_fec_expira = ["2025-06-13",
-                  "2025-06-17",
-                  "2025-06-05",
-                  "",
-                  ""
-                  ]
-fil_vuelos = 20
-col_vuelos = 6
-col_precio = 20
-vuelos_mtz = [[""]*6 for i in range(20)]#
-preciosvuelos = [0 for _ in range(col_precio)]#
 asientos_mtz =[[""]*7 for _ in range(800)]
-codAerolinea = 0
-nombreAerolinea = ""
-codigoIATA = ""
-descripcionAerolinea = ""
 #Borrar hasta acá===================================================================================================================
 
 # VARIABLES  ===========================================================================================================================
 varpausa = ""
-roles = ["administrador", "ceo", "usuario"]   #  VERIFICAR SI SE USA, SINO BORAR ARRAY
+roles = ["ADMINISTRADOR", "CEO", "USUARIO"]   #  VERIFICAR SI SE USA, SINO BORAR ARRAY
 rojo = "\033[31m"
 amarillo = "\033[43m"
 verde = "\033[92m"
@@ -86,31 +24,31 @@ errorlog = 0
 loggueado = False
 user = ""
 password = ""
-mayor = 0
-mayorCodPais = ""
-menor = 0
-menorCodPais = ""
-contArg = 0
-contChi = 0
-contBra = 0
-mayorCodPais = ""
-menorCodPais = ""
 archFisicoAerolineas = "C:\\tp3\\aerolineas.dat"
 archFisicoNovedades = "C:\\tp3\\novedades.dat"
 archFisicoPromociones = "C:\\tp3\\promociones.dat"
 archFisicoReservas = "C:\\tp3\\reservas.dat"
 archFisicoUsuarios = "C:\\tp3\\usuarios.dat"
 archFisicoVuelos = "C:\\tp3\\vuelos.dat"
-
-emailUsuarioExiste = False
+tamRegistros = 0  # esta variables pertenece a Usuarios solamente
+tamRegistrosAerolineas = 0
+tamRegistrosNovedades = 0
+tamRegistrosPromociones = 0
+tamRegistrosReservas = 0
+tamRegistrosVuelos = 0
 resp_buscarUsuario_posicion = -1
-#resp_buscarUsuario_estado = False
+resp_buscarEmail_posicion = -1
+resp_buscarAerolineas = -1
+resp_buscarNovedades = -1
+resp_buscarPromociones = -1
+resp_buscarReservas = -1
+resp_buscarVuelos = -1
 
 # CLASES  ==============================================================================================================================
 
 class Usuarios :
     def __init__(self):
-        #self.codUsuario = 0
+        self.codUsuario = ""
         self.nombreUsuario = ""
         self.claveUsuario = ""
         self.tipoUsuario = "" # Administrador, Ceo de Aerolinea, Usuario
@@ -120,53 +58,53 @@ class Usuarios :
 
 class Aerolineas :
     def __init__(self):
-        #self.codAerolinea = 0
+        self.codAerolinea = ""
         self.nombreAerolinea = ""
         self.codigoIATA = ""
         self.descripcionAerolinea = ""
         self.codPais = ""
-        self.idAutor = 0
+        self.idAutor = ""
         self.estado = ""
 
 class Vuelos :
     def __init__(self):
-        #self.codVuelo = 0
-        self.codAerolinea = 0
+        self.codVuelo = ""
+        self.codAerolinea = ""
         self.origenVuelo = ""
         self.destinoVuelo = ""
         self.fechaSalidaVuelo = ""
         self.horaSalidaVuelo = ""
-        self.preciosvuelos = 0
-        self.asientosDisponibles = 0
-        self.idAutor = 0
+        self.preciosvuelos = ""
+        self.asientosDisponibles = ""
+        self.idAutor = ""
         self.estado = ""
 
 class Reservas :
     def __init__(self):
-        #self.codReserva = 0
-        self.codUsuario = 0
-        self.codVuelo = 0
+        self.codReserva = ""
+        self.codUsuario = ""
+        self.codVuelo = ""
         self.fechaReserva= ""
         self.estadoReserva = "" #Pendiente de Pago, Confirmada, Cancelada
         self.estado = ""
 
 class Novedades :
     def __init__(self):
-        #self.codNovedades = 0
+        self.codNovedades = ""
         self.textoNovedad = ""
         self.fechaPublicacionNovedad = ""
         self.fechaExpiracionNovedad = ""
-        self.idAutor = 0
+        self.idAutor = ""
         self.estado = ""
 
 class Promociones :
     def __init__(self):
-        #self.codPromocion = 0
+        self.codPromocion = ""
         self.descripcionPromocion = ""
-        self.descuentoPromocion = 0.00
-        self.codAerolinea = 0
+        self.descuentoPromocion = "" #0.00
+        self.codAerolinea = ""
         self.estadoPromocion = "" # Pendiente, Aprobada, Denegada
-        self.idAutor = 0
+        self.idAutor = ""
         self.estado = ""
 
 regAerolineas = Aerolineas()
@@ -175,15 +113,56 @@ regPromociones = Promociones()
 regReservas = Reservas()
 regUsuarios = Usuarios()
 regVuelos = Vuelos()
+user_obj = Usuarios()
+
+class Log :
+    def __init__(self) :
+        self.estado = True
+        self.usuario = Usuarios()
+    
 
 #  FUNCIONES  ===========================================================================================================================
 
-def estadisticas(contArg, contChi, contBra) :
-    
-    global mayor, mayorCodPais, menor, menorCodPais
+def estadisticas(id) :
+    global tamRegistrosAerolineas, user_obj, regAerolineas
     
     cleanScreen()
+    
+    archLogicoAerolineas = open(archFisicoAerolineas, "r+b")
+    tamArchivoAerolineas = os.path.getsize(archFisicoAerolineas) #pregunto tamaño de archivo
+    tamArchivoAerolineas = int(tamArchivoAerolineas) #convierto en entero tamaño de archivo
+    cantRegistros = tamArchivoAerolineas//tamRegistrosAerolineas #calculo cantidad de registros
 
+    obj = Usuarios()
+    obj = id.usuario
+
+    userlog = obj.codUsuario
+    contArg = 0
+    contChi = 0
+    contBra = 0
+    for i in range (0, cantRegistros) : #recorro archivo
+
+        regAerolineas = Aerolineas()
+        archLogicoAerolineas.seek(i*tamRegistrosAerolineas, 0)
+        regAerolineas = pickle.load(archLogicoAerolineas)
+        codPais = regAerolineas.codPais
+        estado = regAerolineas.estado
+        creador = regAerolineas.idAutor
+
+        if codPais == "ARG" and estado == "A" and creador == userlog :
+            contArg = contArg + 1
+        if codPais == "CHI" and estado == "A" and creador == userlog :
+            contChi = contChi + 1
+        if codPais == "BRA" and estado == "A" and creador == userlog :
+            contBra = contBra + 1
+            
+    archLogicoAerolineas.close()
+
+    mayor = 0
+    mayorCodPais = ""
+    menor = 999999
+    menorCodPais = ""
+    
     if contArg > contChi:
         if contArg > contBra :
             mayor = contArg
@@ -194,7 +173,7 @@ def estadisticas(contArg, contChi, contBra) :
     else :
         mayor = contBra
         mayorCodPais = "BRA"
-        
+     
     if contArg < contChi:
         if contArg < contBra :
             menor = contArg
@@ -209,19 +188,40 @@ def estadisticas(contArg, contChi, contBra) :
     print("\nEl codigo ", mayorCodPais, " con ", mayor, " es el pais con más aerolineas cargadas.\nEl codigo ", menorCodPais,  " con ", menor, " es el pais con menos aerolineas cargadas.")
     pausa()
 
-def crearAerolinea() :
-    global codAerolinea, codigoIATA, contArg, contChi, contBra
+def format_Aerolinea(aerolinea) :
+    aerolinea.codAerolinea = aerolinea.codAerolinea.ljust(6," ")
+    aerolinea.nombreAerolinea = aerolinea.nombreAerolinea.ljust(100," ")
+    aerolinea.descripcionAerolinea = aerolinea.descripcionAerolinea.ljust(200," ")
+    return(aerolinea)
+
+def crearAerolinea(id) :
+    global rojo, verde, amarillo, reset, archFisicoAerolineas, tamRegistrosAerolineas, user_obj
+    
+    archLogicoAerolineas = open(archFisicoAerolineas, "r+b")
 
     crear = True
-    codAerolinea = -1
     while crear == True :
         cleanScreen()
-        codAerolinea = codAerolinea + 1
+        
+        wl_cod = True
+        while wl_cod == True :
+        
+            tamArchivo = os.path.getsize(archFisicoAerolineas) #pregunto tamaño de archivo
+            tamArchivo = int(tamArchivo) #convierto en entero tamaño de archivo
+        
+            if tamArchivo == 0 :
+                codAerolinea = "0"
+                wl_cod = False
+            else :
+                cantRegistros = tamArchivo//tamRegistrosAerolineas #calculo cantidad de registros
+                codAerolinea = int(cantRegistros)
+                codAerolinea = str(codAerolinea)
+                wl_cod = False
     
         nombreInvalido = True
-    
         while nombreInvalido == True: # Validar que el nombre tiene menos de 100 caracteres, sino lo vuelvo a pedir
             nombreAerolinea = input("\nIngrese Nombre Aerolinea: ")
+            nombreAerolinea = nombreAerolinea.upper()
             longitudNombre = len(nombreAerolinea) # Medir la longitud del nombre y asignarla a la variable
             if longitudNombre <= 100 :
                 nombreInvalido = False
@@ -233,6 +233,7 @@ def crearAerolinea() :
         iataInvalido = True # Carga codigo IATA
         while iataInvalido == True: # Validar que el nombre codigo IATA tiene 3 caracteres, sino lo vuelvo a pedir
             codigoIATA = input("\nIngrese Codigo IATA: ")
+            codigoIATA = codigoIATA.upper()
             longitudIATA = len(codigoIATA) # Medir la longitud del codigo IATA y asignarla a la variable
             if longitudIATA <= 3 :
                 iataInvalido = False
@@ -265,13 +266,12 @@ def crearAerolinea() :
                 print(f"{reset}{rojo}\n Ingrese codigo de país valido\n {reset}")
                 pausa()
         
-        if codPais == "ARG" :
-            contArg = contArg + 1
-        if codPais == "CHI" :
-            contChi = contChi + 1
-        if codPais == "BRA" :
-            contBra = contBra + 1
-            
+        # ID del autor
+        obj = Usuarios()
+        obj = id.usuario
+        
+        id_autor = obj.codUsuario
+        
         wl_confirmar = True
         while wl_confirmar == True :
             cleanScreen()
@@ -286,219 +286,496 @@ def crearAerolinea() :
             confirmar = input("\n¿Desea confirmar una nueva aerolinea? S - si, N - No: ")
             confirmar = confirmar.upper()
             if confirmar == "S" or confirmar == "N":
+                crear = False
+                wl_confirmar = False
                 if confirmar == "S" :
-                    aerolineas_mtz[codAerolinea][0] = codAerolinea
-                    aerolineas_mtz[codAerolinea][1] = nombreAerolinea[:100]
-                    aerolineas_mtz[codAerolinea][2] = codigoIATA[:3]
-                    aerolineas_mtz[codAerolinea][3] = descripcionAerolinea[:200]
-                    aerolineas_mtz[codAerolinea][4] = codPais[:3]
+                    
+                    aerolinea = Aerolineas()
+                    aerolinea.codAerolinea = codAerolinea #999.999  6caracteres
+                    aerolinea.nombreAerolinea = nombreAerolinea[:100]
+                    aerolinea.codigoIATA = codigoIATA[:3]
+                    aerolinea.descripcionAerolinea = descripcionAerolinea[:200]
+                    aerolinea.codPais = codPais[:3]
+                    aerolinea.idAutor = id_autor #999.999  6caracteres
+                    aerolinea.estado = "A"
                     confirmar = ""
-                    wl_confirmar = False
-                elif confirmar == "N":
-                    codAerolinea = codAerolinea - 1
-                    nombreAerolinea = ""
-                    codigoIATA = ""
-                    descripcionAerolinea = ""
-                    codPais = ""
-                    confirmar = ""
-                    wl_confirmar = False
+                    
+                    aerolinea = format_Aerolinea(aerolinea)
+                    
+                    archLogicoAerolineas.seek(0,2)
+                    pickle.dump(aerolinea, archLogicoAerolineas)
+                    archLogicoAerolineas.flush()
             else : 
                 print(f"{reset}{rojo}\n Ingresar S o N\n {reset}")
                 pausa()
-
-        wl_seguir = True
-        while wl_seguir == True :
+    
+    archLogicoAerolineas.close()
+    estadisticas(id)
+'''
+def modificarAerolinea(id) :
+    global tamRegistrosAerolineas, user_obj, regAerolineas
+    
+    wl_modificarAerolina = True
+    while wl_modificarAerolina == True :
+        
+        wl_mostrar = True
+        while wl_mostrar == True :
             cleanScreen()
-            seguir = input("\n¿Desea crear una nueva aerolinea? S - si, N - No: ")
-            seguir = seguir.upper()
-        
-            if seguir == "S" or seguir == "N":
-                if seguir == "S" :
-                    wl_seguir = False
-                    crear = True
-                elif seguir == "N":
-                    wl_seguir = False
-                    crear = False
-            else : 
-                print(f"{reset}{rojo}\n Ingresar opción valida. {reset}")
-                pausa()
-                        
-    cleanScreen()
-    estadisticas(contArg, contChi, contBra)
-
-def modificarAerolinea() :
-    global fil_aerol, col_aerol, aerolineas_mtz
-        
-    mod_aerolinea = True
-    while mod_aerolinea == True :
-        cleanScreen()
-        
-        cod_aero = input("Ingrese Codigo de Aerolinea: ")
-        cod_aero = int(cod_aero)
-        
-        #wl_mod_aero = True
-        #while wl_mod_aero == True:
-        flag_existe = False
-        for row in aerolineas_mtz:
-            if cod_aero == row[0] :
-                cleanScreen()
-                existe = True
-                flag_existe = True
-                
-                print(" ... Modificar Aerolinea...")
-                print("\nCodigo Aerolinea: ", aerolineas_mtz[cod_aero][0]) # codAerolinea
-                print("Nombre Aerolinea: ", aerolineas_mtz[cod_aero][1]) # nombreAerolinea
-                print("Codigo IATA: ", aerolineas_mtz[cod_aero][2]) # codigoIATA
-                print("Descripción Aerolinea: ", aerolineas_mtz[cod_aero][3]) # descripcionAerolinea
-                print("Codigo Pais: ", aerolineas_mtz[cod_aero][4]) # codPais
-                pausa()
-                
-                edit = True
-                while edit == True :
-                    cleanScreen()
-                    print("\n ... EDITAR ...")
-                    print("1 - Nombre de Aerolinea")
-                    print("2 - Codigo IATA")
-                    print("3 - Descripción Aerolinea")
-                    print("4 - Codigo País")
-                    print("5 - Volver")
-                    opcion = input("\nIngrese opción a editar: ")
-                    opcion = int(opcion)
-                    cleanScreen()
-                    
-                    if opcion >= 1 and opcion <= 5 :
-                        cleanScreen()
-                        if opcion == 1 : # Nombre de Aerolinea
-                            print("Nombre Actual Aerolinea: ", aerolineas_mtz[cod_aero][1]) # nombreAerolinea
-                            input_edit = input("\nIngrese Nombre Aerolinea: ")
-                            
-                            wl_conf = True
-                            while wl_conf == True :
-                                cleanScreen()
-                                print("...CONFIRMAR NOMBRE AEROLINEA...")
-                                print("\nNombre Aerolinea: ", input_edit)
-                                
-                                conf = input('\n¿Desea Confirmar Cambio? Si "S" - No "N": ')
-                                conf = conf.upper()
-                                if conf == "S" :
-                                    aerolineas_mtz[cod_aero][1] = input_edit
-                                    wl_conf = False
-                                elif conf == "N" :
-                                    input_edit = ""
-                                    wl_conf = False
-                                else :
-                                    print(f"{amarillo}{rojo} Ingrese Opción Valida. {reset}")
-                                    pausa()
-
-                        elif opcion == 2 : # Codigo IATA
-                            print("Codigo Actual IATA: ", aerolineas_mtz[cod_aero][2]) # codigoIATA
-                            input_edit = input("\nIngrese Codigo IATA: ")
-                            
-                            wl_conf = True
-                            while wl_conf == True :
-                                cleanScreen()
-                                print("...CONFIRMAR CODIGO IATA...")
-                                print("\nCodigo IATA: ", input_edit)
-                                
-                                conf = input('\n¿Desea Confirmar Cambio? Si "S" - No "N": ')
-                                conf = conf.upper()
-                                if conf == "S" :
-                                    aerolineas_mtz[cod_aero][2] = input_edit
-                                    wl_conf = False
-                                    edit = False
-                                elif conf == "N" :
-                                    input_edit = ""
-                                    wl_conf = False
-                                    edit = False
-                                else :
-                                    print(f"{amarillo}{rojo} Ingrese Opción Valida. {reset}")
-                                    pausa()
-                                
-                        elif opcion == 3 : # Descripción Aerolinea
-                            print("Descripción Actual: ", aerolineas_mtz[cod_aero][3]) #Descripción
-                            input_edit = input("\nIngrese Descripción: ")
-                            
-                            wl_conf = True
-                            while wl_conf == True :
-                                cleanScreen()
-                                print("..CONFIRMAR DESCRIPCIÓN...")
-                                print("\nDescripción: ", input_edit)
-                                
-                                conf = input('\n¿Desea Confirmar Cambio? Si "S" - No "N": ')
-                                conf = conf.upper()
-                                if conf == "S" :
-                                    aerolineas_mtz[cod_aero][3] = input_edit
-                                    wl_conf = False
-                                    edit = False
-                                elif conf == "N" :
-                                    input_edit = ""
-                                    wl_conf = False
-                                    edit = False
-                                else :
-                                    print(f"{amarillo}{rojo}Ingrese Opción Valida. {reset}")
-                                    pausa()
-
-                        elif opcion == 4 : # Codigo País
-                            print("Codigo Pais Actual: ", aerolineas_mtz[cod_aero][4]) # Codigo Pais
-                            input_edit = input("\nIngrese Codigo País: ")
-                            
-                            wl_conf = True
-                            while wl_conf == True :
-                                cleanScreen()
-                                print("..CONFIRMAR CODIGO PAÍS...")
-                                print("\Codigo Pais: ", input_edit)
-                                
-                                conf = input('\n¿Desea Confirmar Cambio? Si "S" - No "N": ')
-                                conf = conf.upper()
-                                if conf == "S" :
-                                    aerolineas_mtz[cod_aero][4] = input_edit
-                                    wl_conf = False
-                                    edit = False
-                                elif conf == "N" :
-                                    input_edit = ""
-                                    wl_conf = False
-                                    edit = False
-                                else :
-                                    print(f"{amarillo}{rojo}Ingrese Opción Valida. {reset}")
-                                    pausa()
-                                    
-                        else : # Cancelar
-                            input_edit = ""
-                            opcion = 0
-                            edit = False
-                            mod_aerolinea = False
-                            cod_aero = 9999
-                            
-                    else :
-                        print(f"{amarillo}{rojo} Ingrese opción Valida.{reset}")
-                        pausa()
-
+            mostrar = input("Desea ver listado de Aerolineas: S - N: ")
+            mostrar = mostrar.upper()
+            
+            if mostrar == "S" or mostrar == "N" :
+                wl_mostrar = False
+                if mostrar == "S" :
+                    listarAerolineasAdmin(id)
             else :
-                existe = False
+                opcionValida()
         
-        if existe == False :
-            if flag_existe == False :
-                    print(f"{amarillo}{rojo}\n Codigo no encontrado {reset}")
-                    pausa()
+        ################################################################################################################
+        archLogicoAerolineas = open(archFisicoAerolineas, "r+b")
+        tamArchivoAerolineas = os.path.getsize(archFisicoAerolineas) #pregunto tamaño de archivo
+        tamArchivoAerolineas = int(tamArchivoAerolineas) #convierto en entero tamaño de archivo
+        cantRegistros = tamArchivoAerolineas//tamRegistrosAerolineas
+    
+        obj = Usuarios()
+        obj = id.usuario
+        userlog = obj.codUsuario
+        ################################################################################################################
+        wl_codigoAerolineaValido = True
+        while wl_codigoAerolineaValido == True :
+            
+            cod_input = input("\nIngrese Codigo de Aerolinea: ")
+            cod_input = int(cod_input)
+            
+            regAerolineas = Aerolineas()
+            archLogicoAerolineas.seek(cod_input*tamRegistrosAerolineas, 0)
+            regAerolineas = pickle.load(archLogicoAerolineas)
+            creador = regAerolineas.idAutor
+            
+            if creador == userlog and cod_input < cantRegistros :
+                
+                wl_edit = True
+                while wl_edit == True :
+                    print("\n... EDITAR AEROLINEA ...")
+                    print("\n1 - Editar Nombre de Aerolinea")
+                    print("2 - Editar Codigo IATA")
+                    print("3 - Editar Descripción de Aerolinea")
+                    print("4 - Editar Codigo de País")
+                    print("5 - Editar Estado de Aerolinea")
+                    print("6 - Salir")
+                    
+                    inputEdit =input("Ingrese opción: ")
+                    
+                    if inputEdit == "1" or inputEdit == "2" or inputEdit == "3" or inputEdit == "4" or inputEdit == "5" or inputEdit == "6" :
+                        wl_codigoAerolineaValido = False
+                        wl_confirmar = True
+                        wl_seg = True
+                        wl_edit = False
+                        
+                        if inputEdit == "1" :
+                            nombreInvalido = True
+                            while nombreInvalido == True: # Validar que el nombre tiene menos de 100 caracteres, sino lo vuelvo a pedir
+                                cleanScreen()
+                                print("\nNombre Actual de Aerolinea: ", regAerolineas.nombreAerolinea)
+                                nombreAerolinea = input("\nIngrese Nombre Aerolinea: ")
+                                nombreAerolinea = nombreAerolinea.upper()
+                                longitudNombre = len(nombreAerolinea) # Medir la longitud del nombre y asignarla a la variable
+                                if longitudNombre <= 100 :
+                                    nombreInvalido = False
+                                    regAerolineas.nombreAerolinea = nombreAerolinea
+                                else : 
+                                    print(f"{reset}{rojo}\n Ingrese nombre con menos de 100 caracteres.\n {reset}")
+                                    pausa()
+                        elif inputEdit == "2" :
+                            iataInvalido = True # Carga codigo IATA
+                            while iataInvalido == True: # Validar que el nombre codigo IATA tiene 3 caracteres, sino lo vuelvo a pedir
+                                cleanScreen()
+                                print("\nCodigo IATA Actual de Aerolinea: ", regAerolineas.codigoIATA)
+                                codigoIATA = input("\nIngrese Codigo IATA: ")
+                                codigoIATA = codigoIATA.upper()
+                                longitudIATA = len(codigoIATA) # Medir la longitud del codigo IATA y asignarla a la variable
+                                if longitudIATA <= 3 :
+                                    iataInvalido = False
+                                    regAerolineas.codigoIATA = codigoIATA
+                                else : 
+                                    print(f"{reset}{rojo}\n Ingrese codigo IATA valido (3 caracteres)\n {reset}")
+                                    pausa()
+                        elif inputEdit == "3" :
+                            descripInvalido = True
+                            while descripInvalido == True :
+                                cleanScreen()
+                                print("\nDescripción Actual de Aerolinea: ", regAerolineas.descripcionAerolinea)
+                                descripcionAerolinea = input("\nDescripcion de Aerolinea: ")
+                                longitudDescrip = len(descripcionAerolinea) # Medir la longitud de la descripcion y asignarla a la variable
+                                if longitudDescrip <= 200 :
+                                    descripInvalido = False
+                                    regAerolineas.descripcionAerolinea = descripcionAerolinea
+                                else : 
+                                    print(f"{reset}{rojo}\n Ingrese descripcion hasta 200 caracteres¨\n {reset}")
+                                    pausa()
+                        elif inputEdit == "4" :
+                            codPaisInvalido = True
+                            while codPaisInvalido == True:
+                                cleanScreen()
+                                print("\nCodigo de País Actual de Aerolinea: ", regAerolineas.codPais)
+                                print("\nCodigos de País Validos ARG - CHI - BRA") #Imprimimos los codigos validos
+                                codPais = input("\nCodigo Pais: ")
+                                codPais = codPais.upper()
+                                if codPais == "ARG" or codPais == "CHI" or codPais == "BRA":
+                                    codPaisInvalido = False
+                                    regAerolineas.codPais = codPais
+                                else : 
+                                    print(f"{reset}{rojo}\n Ingrese codigo de país valido\n {reset}")
+                                    pausa()
+                        elif inputEdit == "5" :
+                            estado = regAerolineas.estado
+                            if estado == "A" :
+                                mostrar = "ACTIVO"
+                                cambiar = "BAJA"
+                            else :
+                                mostrar = "BAJA"
+                                cambiar = "ACTIVO"
+                            
+                            wl_changeState = True
+                            while wl_changeState == True :
+                                cleanScreen()
+                                print("\nEstado Actual de Aerolinea: ", mostrar)
+                                varchange = input("Desea Cambiar estado de Aerolinea a ", cambiar, "? S - N: ")
+                                varchange = varchange.upper()
+                                if varchange == "S" or varchange == "N" :
+                                    wl_changeState = False
+                                    if varchange == "S" :
+                                        if regAerolineas.estado == "A" :
+                                            regAerolineas.estado = "B"
+                                        else :
+                                            regAerolineas.estado = "A"
+                                else :
+                                    opcionValida()
+                        else :
+                            wl_modificarAerolina = False
+                            wl_codigoAerolineaValido = False
+                            wl_edit = False
+                            wl_confirmar = False
+                            wl_seg = False
+                    else :
+                        opcionValida()
+            else :
+                opcionValida()
 
-        wl = True
-        while wl == True :
+        while wl_confirmar == True :
+            confirmar = input("\n¿Confirmar Modificación de Aerolinea? S - si, N - No: ")
+            confirmar = confirmar.upper()
+            if confirmar == "S" or confirmar == "N":
+                if confirmar == "S" :
+                    confirmar = ""
+                    
+                    regAerolineas = format_Aerolinea(regAerolineas)
+                    
+                    archLogicoAerolineas.seek(cod_input*tamRegistrosAerolineas,0)
+                    pickle.dump(regAerolineas, archLogicoAerolineas)
+                    archLogicoAerolineas.flush()
+                    
+                    wl_confirmar = False
+
+            else : 
+                print(f"{reset}{rojo}\n Ingresar S o N\n {reset}")
+                pausa()
+                
+        archLogicoAerolineas.close()
+        
+        while wl_seg == True :
             cleanScreen()
             salir = input('\nModificar otra Aerolinea? Si "S" - No "N": ')
             salir = salir.upper()
             
             if salir == "N" or salir == "S" :
+                wl_seg = False
                 if salir == "N" :
-                    mod_aerolinea = False
-                    wl = False
+                    wl_modificarAerolina = True
                 else :
-                    mod_aerolinea = True
-                    wl = False
+                    wl_modificarAerolina = False
+                    wl_codigoAerolineaValido = False
+                    wl_mostrar = False
+                    wl_edit = False
+                    wl_confirmar = False
+                    wl_seg = False
+            else :
+                print(f"{reset}{rojo} Ingrese opción valida.{reset}")
+                pausa()
+'''
+def modificarAerolinea(id) :
+    global tamRegistrosAerolineas, user_obj, regAerolineas
+    
+    wl_modificarAerolinea = True
+    wl_mostrar = True
+    wl_codigoAerolineaValido = True
+    wl_seg = True
+    
+    while wl_modificarAerolinea == True :
+        
+        while wl_mostrar == True :
+            cleanScreen()
+            mostrar = input("Desea ver listado de Aerolineas: S - N: ")
+            mostrar = mostrar.upper()
+            
+            if mostrar == "S" or mostrar == "N" :
+                wl_mostrar = False
+                if mostrar == "S" :
+                    listarAerolineasAdmin(id)
+            else :
+                opcionValida()
+        
+        archLogicoAerolineas = open(archFisicoAerolineas, "r+b")
+        tamArchivoAerolineas = os.path.getsize(archFisicoAerolineas) #pregunto tamaño de archivo
+        tamArchivoAerolineas = int(tamArchivoAerolineas) #convierto en entero tamaño de archivo
+        cantRegistros = tamArchivoAerolineas//tamRegistrosAerolineas
+    
+        obj = Usuarios()
+        obj = id.usuario
+        userlog = obj.codUsuario
+        
+        while wl_codigoAerolineaValido == True :
+            
+            tamArchivo = os.path.getsize(archFisicoAerolineas) #pregunto tamaño de archivo
+            tamArchivo = int(tamArchivo) #convierto en entero tamaño de archivo
+            cantRegistros = tamArchivo//tamRegistrosAerolineas #calculo cantidad de registros
+            
+            cod_input = input("\nIngrese Codigo de Aerolinea: ")
+            vacio = cod_input
+            cod_input = int(cod_input)
+            
+            if vacio != "" and cod_input < cantRegistros :
+                
+                regAerolineas = Aerolineas()
+                archLogicoAerolineas.seek(cod_input*tamRegistrosAerolineas, 0)
+                regAerolineas = pickle.load(archLogicoAerolineas)
+                creador = regAerolineas.idAutor
+                
+                if creador == userlog and cod_input < cantRegistros :
+                    wl_codigoAerolineaValido = False
+                    wl_edit = True
+                else :
+                    opcionValida()
+
+            else :
+                opcionValida()
+        
+        while wl_edit == True :
+            print("\n... EDITAR AEROLINEA ...")
+            print("\n1 - Editar Nombre de Aerolinea")
+            print("2 - Editar Codigo IATA")
+            print("3 - Editar Descripción de Aerolinea")
+            print("4 - Editar Codigo de País")
+            print("5 - Re-Activar Aerolinea")
+            print("6 - Salir")
+            
+            inputEdit = input("\nIngrese opción: ")
+            
+            if inputEdit == "1" or inputEdit == "2" or inputEdit == "3" or inputEdit == "4" or inputEdit == "5" or inputEdit == "6" :
+                wl_codigoAerolineaValido = False
+                wl_confirmar = True
+                wl_seg = True
+                wl_edit = False
+                
+                if inputEdit == "1" :
+                    nombreInvalido = True
+                    while nombreInvalido == True: # Validar que el nombre tiene menos de 100 caracteres, sino lo vuelvo a pedir
+                        cleanScreen()
+                        print("\nNombre Actual de Aerolinea: ", regAerolineas.nombreAerolinea)
+                        nombreAerolinea = input("\nIngrese Nombre Aerolinea: ")
+                        nombreAerolinea = nombreAerolinea.upper()
+                        longitudNombre = len(nombreAerolinea) # Medir la longitud del nombre y asignarla a la variable
+                        if longitudNombre <= 100 :
+                            nombreInvalido = False
+                            regAerolineas.nombreAerolinea = nombreAerolinea
+                        else : 
+                            print(f"{reset}{rojo}\n Ingrese nombre con menos de 100 caracteres.\n {reset}")
+                            pausa()
+                elif inputEdit == "2" :
+                    iataInvalido = True # Carga codigo IATA
+                    while iataInvalido == True: # Validar que el nombre codigo IATA tiene 3 caracteres, sino lo vuelvo a pedir
+                        cleanScreen()
+                        print("\nCodigo IATA Actual de Aerolinea: ", regAerolineas.codigoIATA)
+                        codigoIATA = input("\nIngrese Codigo IATA: ")
+                        codigoIATA = codigoIATA.upper()
+                        longitudIATA = len(codigoIATA) # Medir la longitud del codigo IATA y asignarla a la variable
+                        if longitudIATA <= 3 :
+                            iataInvalido = False
+                            regAerolineas.codigoIATA = codigoIATA
+                        else : 
+                            print(f"{reset}{rojo}\n Ingrese codigo IATA valido (3 caracteres)\n {reset}")
+                            pausa()
+                elif inputEdit == "3" :
+                    descripInvalido = True
+                    while descripInvalido == True :
+                        cleanScreen()
+                        print("\nDescripción Actual de Aerolinea: ", regAerolineas.descripcionAerolinea)
+                        descripcionAerolinea = input("\nDescripcion de Aerolinea: ")
+                        longitudDescrip = len(descripcionAerolinea) # Medir la longitud de la descripcion y asignarla a la variable
+                        if longitudDescrip <= 200 :
+                            descripInvalido = False
+                            regAerolineas.descripcionAerolinea = descripcionAerolinea
+                        else : 
+                            print(f"{reset}{rojo}\n Ingrese descripcion hasta 200 caracteres¨\n {reset}")
+                            pausa()
+                elif inputEdit == "4" :
+                    codPaisInvalido = True
+                    while codPaisInvalido == True:
+                        cleanScreen()
+                        print("\nCodigo de País Actual de Aerolinea: ", regAerolineas.codPais)
+                        print("\nCodigos de País Validos ARG - CHI - BRA") #Imprimimos los codigos validos
+                        codPais = input("\nCodigo Pais: ")
+                        codPais = codPais.upper()
+                        if codPais == "ARG" or codPais == "CHI" or codPais == "BRA":
+                            codPaisInvalido = False
+                            regAerolineas.codPais = codPais
+                        else : 
+                            print(f"{reset}{rojo}\n Ingrese codigo de país valido\n {reset}")
+                            pausa()
+                elif inputEdit == "5" :
+                    wl_cargeState = True
+                    while wl_cargeState == True :
+                        varchange = input("Desea Cambiar estado de Aerolinea a ACTIVA? S - N: ")
+                        varchange = varchange.upper()
+                        if varchange == "S" or varchange == "N" :
+                            wl_cargeState = False
+                            if varchange == "S" :
+                                regAerolineas.estado = "A"
+                        else :
+                            opcionValida()
+                else :
+                    wl_modificarAerolinea = False
+                    wl_codigoAerolineaValido = False
+                    wl_edit = False
+                    wl_confirmar = False
+                    wl_seg = False
+            else :
+                opcionValida()
+        
+        while wl_confirmar == True :
+            confirmar = input("\n¿Confirmar Modificación de Aerolinea? S - si, N - No: ")
+            confirmar = confirmar.upper()
+            if confirmar == "S" or confirmar == "N":
+                wl_confirmar = False
+                
+                if confirmar == "S" :
+                    confirmar = ""
+                    
+                    regAerolineas = format_Aerolinea(regAerolineas)
+   
+                    archLogicoAerolineas.seek(cod_input*tamRegistrosAerolineas,0)
+                    pickle.dump(regAerolineas, archLogicoAerolineas)
+                    archLogicoAerolineas.flush()
+            else : 
+                print(f"{reset}{rojo}\n Ingresar S o N\n {reset}")
+                pausa()
+        
+        archLogicoAerolineas.close()
+        
+        while wl_seg == True :
+            cleanScreen()
+            salir = input('\nModificar otra Aerolinea? Si "S" - No "N": ')
+            salir = salir.upper()
+            
+            if salir == "N" or salir == "S" :
+                wl_seg = False
+                if salir == "S" :
+                    wl_modificarAerolinea = True
+                    wl_mostrar = True
+                    wl_codigoAerolineaValido == True
+                else :
+                    wl_modificarAerolinea = False
+                    wl_mostrar = False
+                    wl_codigoAerolineaValido == False
+                    wl_edit = False
             else :
                 print(f"{reset}{rojo} Ingrese opción valida.{reset}")
                 pausa()
 
-def gestionAerolineas():
+def eliminarAerolinea(id) :
+    global tamRegistrosAerolineas, user_obj, regAerolineas
+    
+    wl_eliminarAerolina = True
+    while wl_eliminarAerolina == True :
+        
+        wl_mostrar = True
+        while wl_mostrar == True :
+            cleanScreen()
+            mostrar = input("Desea ver listado de Aerolineas: S - N: ")
+            mostrar = mostrar.upper()
+            
+            if mostrar == "S" or mostrar == "N" :
+                wl_mostrar = False
+                if mostrar == "S" :
+                    listarAerolineasAdmin(id)
+            else :
+                opcionValida()
+    
+        archLogicoAerolineas = open(archFisicoAerolineas, "r+b")
+        tamArchivoAerolineas = os.path.getsize(archFisicoAerolineas) #pregunto tamaño de archivo
+        tamArchivoAerolineas = int(tamArchivoAerolineas) #convierto en entero tamaño de archivo
+        cantRegistros = tamArchivoAerolineas//tamRegistrosAerolineas
+    
+        obj = Usuarios()
+        obj = id.usuario
+        userlog = obj.codUsuario
+        
+        wl_codigoAerolineaValido = True
+        while wl_codigoAerolineaValido == True :
+            
+            cod_input = input("\nIngrese Codigo de Aerolinea: ")
+            cod_input = int(cod_input)
+            
+            regAerolineas = Aerolineas()
+            archLogicoAerolineas.seek(cod_input*tamRegistrosAerolineas, 0)
+            regAerolineas = pickle.load(archLogicoAerolineas)
+            creador = regAerolineas.idAutor
+            
+            if creador == userlog and cod_input < cantRegistros :
+                wl_codigoAerolineaValido = False
+            else :
+                opcionValida()
+        
+        wl_confirmar = True
+        while wl_confirmar == True :
+            confirmar = input("\n¿Confirmar BAJA LOGICA de aerolinea? S - si, N - No: ")
+            confirmar = confirmar.upper()
+            if confirmar == "S" or confirmar == "N":
+                if confirmar == "S" :
+                    regAerolineas.estado = "B"
+                    confirmar = ""
+                    
+                    regAerolineas = format_Aerolinea(regAerolineas)
+                    
+                    archLogicoAerolineas.seek(cod_input*tamRegistrosAerolineas,0)
+                    pickle.dump(regAerolineas, archLogicoAerolineas)
+                    archLogicoAerolineas.flush()
+                    
+                    wl_confirmar = False
+
+            else : 
+                print(f"{reset}{rojo}\n Ingresar S o N\n {reset}")
+                pausa()
+        
+        archLogicoAerolineas.close()
+        
+        wl_seg = True
+        while wl_seg == True :
+            cleanScreen()
+            salir = input('\nEliminar otra Aerolinea? Si "S" - No "N": ')
+            salir = salir.upper()
+            
+            if salir == "N" or salir == "S" :
+                wl_seg = False
+                if salir == "N" :
+                    wl_eliminarAerolina = True
+                else :
+                    wl_eliminarAerolina = False
+            else :
+                print(f"{reset}{rojo} Ingrese opción valida.{reset}")
+                pausa()
+
+def gestionAerolineas(id):
     cleanScreen()
         
     banderaGestionAerolinea = True
@@ -511,13 +788,14 @@ def gestionAerolineas():
 
         if pre_mgaopcion == "a" or pre_mgaopcion == "b" or pre_mgaopcion == "c" or pre_mgaopcion == "d":
             mgaopcion = pre_mgaopcion
-
+            pre_mgaopcion = ""
+            
             if mgaopcion == "a":
-                crearAerolinea()
+                crearAerolinea(id)
             elif mgaopcion == "b":
-                modificarAerolinea()
+                modificarAerolinea(id)
             elif mgaopcion == "c":
-                enConstruccion()  #Eliminar Aerolinea
+                eliminarAerolinea(id)
             if mgaopcion == "d":
                 banderaGestionAerolinea = False
         else :
@@ -710,17 +988,14 @@ def gestiondeReportesCeo() :
 def gestiondePromocionesCeo() :
     enConstruccion()
 
-def accion_admin(id_user) :
+def accion_admin(id) :
     cleanScreen()
-    
     loggueado = True  # confirmacion de logueo a bandera
-    
     while loggueado != False:
         
         menuAdministrador()
         
         validar = True
-        
         while validar != False :
             opcion = 0
             pre_opcion = input("\nSeleccione una opción: ")
@@ -738,22 +1013,22 @@ def accion_admin(id_user) :
         while banderaMenuAdministrador == True:
 
             if opcion == 1 and banderaMenuAdministrador == True:  # While de MENU GESTION AEROLINEAS
-                gestionAerolineas()
+                gestionAerolineas(id)
                 opcion = 0
                 banderaMenuAdministrador = False
 
             if opcion == 2 and banderaMenuAdministrador == True:
-                gestionPromociones()
+                gestionPromociones(id)
                 opcion = 0
                 banderaMenuAdministrador = False
 
             if opcion == 3 and banderaMenuAdministrador == True:
-                gestionNovedades()
+                gestionNovedades(id)
                 opcion = 0
                 banderaMenuAdministrador = False
 
             if opcion == 4 and banderaMenuAdministrador == True:
-                gestionReportes()
+                gestionReportes(id)
                 opcion = 0
                 banderaMenuAdministrador = False
 
@@ -1023,7 +1298,7 @@ def buscarVuelo(id) :
         output = False
     return(output)
 
-def ListarVuelosAerolineas() :
+def listarVuelosAerolineas() :
     global vuelos_mtz, aerolineas_mtz
     
     cleanScreen()
@@ -1089,27 +1364,80 @@ def ListarVuelosAerolineas() :
     print("Aerolínea con MENOR cantidad de vuelos: ", nameMin, " (", ar_cantFly[5], ").")
 
 def listarAerolineas() :
-    global aerolineas_mtz
-    
     cleanScreen()
+    global tamRegistrosAerolineas, user_obj, regAerolineas
     
-    print("{:<4} {:<25} {:<15} {:<15} {:<10}".format("Cod:", "Aerolinea:","Cod IATA:","Descripción :","Cod País:"))
+    archLogicoAerolineas = open(archFisicoAerolineas, "r+b")
+    tamArchivoAerolineas = os.path.getsize(archFisicoAerolineas) #pregunto tamaño de archivo
+    tamArchivoAerolineas = int(tamArchivoAerolineas) #convierto en entero tamaño de archivo
+    cantRegistros = tamArchivoAerolineas//tamRegistrosAerolineas #calculo cantidad de registros
+    
+    print("{:<6} {:<20} {:<10} {:<30} {:<3}".format("Cod:", "Aerolinea:","Cod IATA:","Descripción :","Cod País:"))
     print("==================================================================================")
+    
+    for i in range (0, cantRegistros) : #recorro archivo
+        regAerolineas = Aerolineas()
+        archLogicoAerolineas.seek(i*tamRegistrosAerolineas, 0)
+        regAerolineas = pickle.load(archLogicoAerolineas)
+        estado = regAerolineas.estado
 
-    i = 0
-    flag_vacio = False
-    while flag_vacio != True :
-        if aerolineas_mtz[i][0] != "" :
-            cod = aerolineas_mtz[i][0] #codigo de Aerolinea
-            name = aerolineas_mtz[i][1] # Nombre de Aerolinea
-            iata = aerolineas_mtz[i][2] # Codigo Iata
-            descrip = aerolineas_mtz[i][3] # Descripcion
-            pais = aerolineas_mtz[i][4] # Codigo País
+        if estado == "A" :
+            cod = regAerolineas.codAerolinea
+            name = regAerolineas.nombreAerolinea[:20]
+            iata = regAerolineas.codigoIATA
+            descrip = regAerolineas.descripcionAerolinea[:30] # Descripcion
+            pais = regAerolineas.codPais
             
-            print("{:<4} {:<35} {:<15} {:<15} {:<10}".format(cod, name, iata, descrip, pais))
-            i = i + 1
+            print("{:<6} {:<20} {:<10} {:<30} {:<3}".format(cod, name, iata, descrip, pais))
+
+    archLogicoAerolineas.close()
+    
+def listarAerolineasAdmin(id) :
+    global tamRegistrosAerolineas, user_obj, regAerolineas
+    
+    wl_list = True
+    while wl_list == True :
+        cleanScreen()
+        print("\n1 - Listar Todas las Aerolineas")
+        print("2 - Listar Aerolineas ACTIVAS")
+        print("3 - Listar Aerolineas con BAJA LOGICA")
+        
+        opcion = input("Ingrese opcion: ")
+        
+        if opcion == "1" or opcion == "2" or opcion == "3" :
+            wl_list = False
         else :
-            flag_vacio = True
+            opcionValida()
+    cleanScreen()
+    print("{:<6} {:<20} {:<10} {:<30} {:<10} {:<10}".format("Cod:", "Aerolinea:","Cod IATA:","Descripción :","Cod País:", "Estado: "))
+    print("==================================================================================")
+    
+    archLogicoAerolineas = open(archFisicoAerolineas, "r+b")
+    tamArchivoAerolineas = os.path.getsize(archFisicoAerolineas) #pregunto tamaño de archivo
+    tamArchivoAerolineas = int(tamArchivoAerolineas) #convierto en entero tamaño de archivo
+    cantRegistros = tamArchivoAerolineas//tamRegistrosAerolineas #calculo cantidad de registros
+    
+    obj = Usuarios()
+    obj = id.usuario
+    userlog = obj.codUsuario
+    
+    for i in range (0, cantRegistros) : #recorro archivo
+        regAerolineas = Aerolineas()
+        archLogicoAerolineas.seek(i*tamRegistrosAerolineas, 0)
+        regAerolineas = pickle.load(archLogicoAerolineas)
+        estado = regAerolineas.estado
+        creador = regAerolineas.idAutor
+        
+        if opcion == "1" and creador == userlog :
+            print("{:<6} {:<20} {:<10} {:<30} {:<10} {:<10}".format(regAerolineas.codAerolinea, regAerolineas.nombreAerolinea[:20], regAerolineas.codigoIATA, regAerolineas.descripcionAerolinea[:30], regAerolineas.codPais, regAerolineas.estado))
+        
+        if opcion == "2" and estado == "A"  and creador == userlog :
+            print("{:<6} {:<20} {:<10} {:<30} {:<10} {:<10}".format(regAerolineas.codAerolinea, regAerolineas.nombreAerolinea[:20], regAerolineas.codigoIATA, regAerolineas.descripcionAerolinea[:30], regAerolineas.codPais, regAerolineas.estado))
+        
+        if opcion == "3" and estado == "B"  and creador == userlog :
+            print("{:<6} {:<20} {:<10} {:<30} {:<10} {:<10}".format(regAerolineas.codAerolinea, regAerolineas.nombreAerolinea[:20], regAerolineas.codigoIATA, regAerolineas.descripcionAerolinea[:30], regAerolineas.codPais, regAerolineas.estado))
+
+    archLogicoAerolineas.close()
 
 def buscarAerolinea(id) : # Se va a pasar cod de Aerolinea por parametro
     global aerolineas_mtz
@@ -1390,7 +1718,7 @@ def gestiondevuelosCeo() :
         else :
             opcionValida()
     
-def accion_ceo(id) :
+def accion_ceo() :
     wl_ceo = True
     while wl_ceo == True :
         menu_ceo()
@@ -1410,7 +1738,7 @@ def accion_ceo(id) :
         else :
             opcionValida()
 
-def gestionReservas(id) :
+def gestionReservas() :
     
     #SUBMENU de pasajeros
     # mestra submenu y pide opcion de accion
@@ -1503,7 +1831,7 @@ def fechaHoy() :
     fechahoy = int(fechahoy)
     return(fechahoy)
 
-def buscarVuelos(id) :
+def buscarVuelos() :
     
     #buscar vuelos lo que hace es listar los vuelos disponibles 
     # comparando Fecha de salida sea mayor a la de hoy y que el vuelo este activo
@@ -1571,7 +1899,7 @@ def buscarVuelos(id) :
             else :
                 opcionValida()
 ########################################################################################################################################
-def buscarAsientos(id) :
+def buscarAsientos() :
     
     # Aca es donde quedamos sin alcanzar a imprimir la matriz de asientos
     
@@ -1645,7 +1973,7 @@ def buscarAsientos(id) :
                 iniMatriz = codVuelo * 40
                 finMatriz = iniMatriz + 39
 ########################################################################################################################################
-def accion_pasajero(id) :
+def accion_pasajero() :
     
     # Accion Pasajero se dispara cuando el usuario que inicia  session tiene un rol de Usuario/Pasajero
     
@@ -1662,13 +1990,13 @@ def accion_pasajero(id) :
         if opcion == "1" or opcion == "2" or opcion == "3" or opcion == "4" or opcion == "5" or opcion == "6" or opcion == "7" :
             opcion = int(opcion)
             if opcion == 1 :
-                buscarVuelos(id)
+                buscarVuelos()
             elif opcion == 2 :
-                buscarAsientos(id)
+                buscarAsientos()
             elif opcion == 3 : # Reservar Vuelos
                 enConstruccion()
             elif opcion == 4 : # Gestionar Reservas
-                gestionReservas(id)
+                gestionReservas()
             elif opcion == 5 : # Ver Historial de Compras
                 enConstruccion()
             elif opcion == 6 : # Ver Novedades
@@ -1679,7 +2007,6 @@ def accion_pasajero(id) :
             opcionValida()
 
 def accion(id) :
-    
     # Accion lo que hace es recibir por parametro el ID que devuelve la funcion de Inicio de Session
     # que basicamente es la posicion donde se encuentra el usuario,
     # con esa posicion busca el rol y llama a la funcion correspondiente
@@ -1687,22 +2014,21 @@ def accion(id) :
     
     # Acá, se aclara que en este momento no hace nada,
     # sino que esta pensado para mas adelante registrar individualmente a cada pasaje de cada usuario
-    
-    global roluser_db
-    
-    roluser =  roluser_db[id]
+
+    user_obj = id.usuario
+    rolUser = int(user_obj.tipoUsuario)
     
     cleanScreen()
-    if roluser == "administrador" :
+    if rolUser == 0 : # Administrador
         accion_admin(id) # ahora no se usa el ID, pero mas adelante si, al momento de identificar el usuario puntualmente
-    elif roluser == "ceo" :
+    elif rolUser == 1 : # Ceo
         accion_ceo(id)
-    elif roluser == "usuario" :
+    elif rolUser == 2 : # Usuario
         accion_pasajero(id)
 
-def buscarUsuario(userdado : str) :
+def buscarUsuario(userdado : str) : #Devuelve un resultado
     
-    global archLogicoUsuarios, regUsuarios, resp_buscarUsuario_posicion
+    global archLogicoUsuarios, regUsuarios, resp_buscarUsuario_posicion, tamRegistros
     
     archLogicoUsuarios = open(archFisicoUsuarios, "r+b")
     tamArchivo = os.path.getsize(archFisicoUsuarios)
@@ -1714,15 +2040,15 @@ def buscarUsuario(userdado : str) :
         resultado = False
         resp_buscarUsuario_posicion = -1
     else :
-        archLogicoUsuarios.seek(0,0) #posiciono puntero al inicio de archivo
-        regUsuarios = pickle.load(archLogicoUsuarios) #Traigo primer usuario
-        tamRegistro = archLogicoUsuarios.tell() #pregunto donde esta el puntero y guardo
+        #archLogicoUsuarios.seek(0,0) #posiciono puntero al inicio de archivo
+        #regUsuarios = pickle.load(archLogicoUsuarios) #Traigo primer usuario
+        #tamRegistro = archLogicoUsuarios.tell() #pregunto donde esta el puntero y guardo
         tamArchivo = os.path.getsize(archFisicoUsuarios) #pregunto tamaño de archivo
         tamArchivo = int(tamArchivo) #convierto en entero tamaño de archivo
-        cantRegistros = tamArchivo//tamRegistro #calculo cantidad de registros
+        cantRegistros = tamArchivo//tamRegistros #calculo cantidad de registros
         
         for i in range (0, cantRegistros) :
-            archLogicoUsuarios.seek(i*tamRegistro, 0)
+            archLogicoUsuarios.seek(i*tamRegistros, 0)
             regUsuarios = pickle.load(archLogicoUsuarios)
             
             nombreUsuario = str(regUsuarios.nombreUsuario)
@@ -1737,16 +2063,19 @@ def buscarUsuario(userdado : str) :
     archLogicoUsuarios.close()
     return(resultado)
 
-def buscarEmaildeUsuario(email) :
+def buscarEmail(email : str) : #Devuelve un resultado
     
-    global archLogicoUsuarios, regUsuarios, emailUsuarioExiste
+    global archLogicoUsuarios, regUsuarios, resp_buscarUsuario_posicion, resp_buscarEmail_posicion
     
     archLogicoUsuarios = open(archFisicoUsuarios, "r+b")
     tamArchivo = os.path.getsize(archFisicoUsuarios)
     tamArchivo = int(tamArchivo)
     
+    resultado = False
+    
     if tamArchivo == 0 :
-        emailUsuarioExiste = False
+        resultado = False
+        resp_buscarEmail_posicion = -1
     else :
         archLogicoUsuarios.seek(0,0) #posiciono puntero al inicio de archivo
         regUsuarios = pickle.load(archLogicoUsuarios) #Traigo primer usuario
@@ -1754,33 +2083,61 @@ def buscarEmaildeUsuario(email) :
         tamArchivo = os.path.getsize(archFisicoUsuarios) #pregunto tamaño de archivo
         tamArchivo = int(tamArchivo) #convierto en entero tamaño de archivo
         cantRegistros = tamArchivo//tamRegistro #calculo cantidad de registros
-
-        for i in range (0, cantRegistros) : #recorro archivo buscando al usuario
+        
+        for i in range (0, cantRegistros) :
             archLogicoUsuarios.seek(i*tamRegistro, 0)
             regUsuarios = pickle.load(archLogicoUsuarios)
-            nombreUsuario = regUsuarios.nombreUsuario
+            
+            emailUsuario = str(regUsuarios.emailUsuario)
+            emaildado = str(email.ljust(100," "))
+            
+            if emailUsuario == emaildado :
+                resultado = True
+                resp_buscarEmail_posicion = i
 
+            i = (i + 1)
+            
     archLogicoUsuarios.close()
+    return(resultado)
 
 def format_User(usuario) :
+    usuario.codUsuario = usuario.codUsuario.ljust(6," ")
     usuario.nombreUsuario = usuario.nombreUsuario.ljust(50," ")
     usuario.claveUsuario = usuario.claveUsuario.ljust(8," ")
-    usuario.tipoUsuario = usuario.tipoUsuario.ljust(13," ")
     usuario.emailUsuario = usuario.emailUsuario.ljust(100," ")
     usuario.telefonoUsuario = usuario.telefonoUsuario.ljust(100," ")
-
     return(usuario)
 
 def crearUsuario(rol) :
-    global roles, rojo, verde, amarillo, reset, roles, archFisicoUsuarios, resp_buscarUsuario_posicion, resp_buscarUsuario_estado
+    global roles, rojo, verde, amarillo, reset, roles, archFisicoUsuarios, resp_buscarUsuario_posicion 
 
     archLogicoUsuarios = open(archFisicoUsuarios, "r+b")
+    
+    wl_cod = True
+    while wl_cod == True :
+        
+        tamArchivo = os.path.getsize(archFisicoUsuarios) #pregunto tamaño de archivo
+        tamArchivo = int(tamArchivo) #convierto en entero tamaño de archivo
+        
+        if tamArchivo == 0 :
+            codUser = "0"
+            wl_cod = False
+        else :
+            archLogicoUsuarios.seek(0,0) #posiciono puntero al inicio de archivo
+            regUsuarios = pickle.load(archLogicoUsuarios) #Traigo primer usuario
+            cantRegistros = tamArchivo//tamRegistros #calculo cantidad de registros
+            print("Cant Registros", cantRegistros)
+            pausa()
+            codUser = int(cantRegistros)
+            codUser = str(codUser)
+            wl_cod = False
     
     wl_user = True
     while wl_user == True :
         cleanScreen()
         
         username = input("\nIngrese Usuario: ")
+        username = username.upper()
         
         buscar = buscarUsuario(username)
         
@@ -1811,8 +2168,18 @@ def crearUsuario(rol) :
     while wl_email == True :
         cleanScreen()
         email = input("\nIngrese E-mail: ")
+        email = email.upper()
+        
+        resultado = False
+        
         if "@" in email :
-            wl_email = False
+            resultado = buscarEmail(email)
+            
+            if resultado == True :
+                print(f"{amarillo}{rojo}El Email ingresado se ya encuentra registrado. {reset}")
+                pausa()
+            else :
+                wl_email = False
         else : 
             print(f"{amarillo}{rojo}Ingrese un Email Valido.{reset}")
             pausa()
@@ -1826,32 +2193,32 @@ def crearUsuario(rol) :
         if largo >= 10 :
             wl_phone = False
 
-    cleanScreen()
     wl_rol = True
     while wl_rol == True:
+        cleanScreen()
         
         if rol == "admin" :
-            tipo = roles[0]
+            tipo = "0"
             wl_rol = False
         else :
             print("1 - Ceo\n2 - Pasajero")
             
-            try :
-                rolInput = int(input("Ingrese Rol: "))
-                if rolInput == 1 or rolInput == 2 :
-                    tipo = roles[rolInput]
-                    wl_rol= False
-                else:
-                    opcionValida()
-            except :
+            rolInput = input("Ingrese Rol: ")
+            
+            if rolInput == "1" or rolInput == "2" :
+                tipo = str(rolInput)
+                wl_rol= False
+            else:
                 opcionValida()
     
     wl_confirmar = True
     while wl_confirmar == True :
         cleanScreen()
         print("\n... CONFIRMACIÓN DE DATOS ...")
-        print("\nUsuario: ", username)
-        print("Rol: ", tipo)
+        print("Codigo de Usuario: ", codUser)
+        print("Usuario: ", username)
+        tipo_mostrar = int(tipo)
+        print("Rol: ", roles[tipo_mostrar])
         print("E-mail: ", email)
         print("Telefono: ", phone)
         
@@ -1861,6 +2228,7 @@ def crearUsuario(rol) :
         if confirma == "S" or confirma == "N" :
             if confirma == "S" :
                 usuario = Usuarios()
+                usuario.codUsuario = codUser
                 usuario.nombreUsuario = username
                 usuario.claveUsuario = password
                 usuario.tipoUsuario = tipo
@@ -1891,51 +2259,40 @@ def registro_usuarios() :
         crearUsuario("crear")
 
 def iniciosesion() :
-    
     # Inicio de Sesion lo que hace es mantener el bucle de 3 errores al poner la contraseña, 
     # Lo primero que hace es solicitar el Usuario y buscarlo,
-    # una vez que lo encuentra activa una bandera, que inhabilita el aviso de que no encontro usuario
-    # y habilita a pedir contraseña
-    # al finalizar revuelve un ID, que es la posicion en la que encontro el Usuario
+    # al finalizar revuelve el codigo de usuario
 
-    global user_db, password_db, roluser_db, roles, rojo, verde, amarillo, reset
+    global rojo, verde, amarillo, reset, resp_buscarUsuario_posicion, tamRegistros
     
-    t = 1
-    while t <= 3 :
+    informar = Log()
+    i = 0
+    flag = False
+    while i <= 3 and flag == False :
         cleanScreen()
+        i = i + 1
         username = input("\nIngrese Usuario: ")
+        username = username.upper()
+        password = getpass.getpass("\nIngrese Contraseña: ")
         
-        flag_existe = False
-        for i in range(10):
-            if user_db[i] == username:
-                indice = i
-                existente = True
-                flag_existe = True
-                i = 10
-            else :
-                if flag_existe == False :
-                    existente = False
-                    indice = 11
-
-        # Aviso de que no encontro al Usuario
-        if existente == False :
-            print(f"{reset}{rojo}\n Usuario No registrado. {reset}")
+        resultado = buscarUsuario(username)
+        if resultado == False or resp_buscarUsuario_posicion == -1 :
+            print(f"{reset}{rojo}\n Usuario\Contraseña Incorrecta. {reset}")
+            informar.estado = False
             pausa()
+        
+        if resultado == True :
+            archLogicoUsuarios = open(archFisicoUsuarios, "r+b")
+            archLogicoUsuarios.seek(tamRegistros*resp_buscarUsuario_posicion,0) #posiciono puntero al inicio de archivo
+            regUsuarios = pickle.load(archLogicoUsuarios) #Traigo primer usuario
+            contraseña = regUsuarios.claveUsuario
+            archLogicoUsuarios.close()
 
-        # Pide contraseña
-        if existente == True :
-            cleanScreen()
-            password = getpass.getpass("\nIngrese Contraseña: ")
-            if password_db[indice] == password :
-                informar = indice
-                t = 3
-            else :
-                print(f"{reset}{rojo}\n Contraseña Incorrecta. {reset}")
-                indice = 11
-                pausa()
-                
-        t = t + 1
-                
+            if contraseña == password :
+                informar.estado = True
+                informar.usuario = regUsuarios
+            flag = True
+    
     return(informar)
 
 def menuGestiondePromociones() :
@@ -1964,7 +2321,7 @@ def menuGestiondeVuelos() :
 def menuAdministrador() :
     cleanScreen()
     print("\n... MENU ADMINISTRADOR ...")
-    print("1-Gestión de Aerolíneas")
+    print("\n1-Gestión de Aerolíneas")
     print("2-Aprobar/Denegar Promociones")
     print("3-Gestión de Novedades")
     print("4-Reportes")
@@ -1973,7 +2330,7 @@ def menuAdministrador() :
 def menuGestionAerolineas() :
     cleanScreen()
     print("\n... MENU: GESTIÓN DE AEROLÍNEAS ...")
-    print("a- Crear Aerolínea")
+    print("\na- Crear Aerolínea")
     print("b- Modificar Aerolínea")
     print("c- Eliminar Aerolínea")
     print("d- Volver")
@@ -1981,7 +2338,7 @@ def menuGestionAerolineas() :
 def menuGestionNovedades() :
     cleanScreen()
     print ("\n... MENU: GESTIÓN DE NOVEDADES ...")
-    print ("a- Alta de Novedad")
+    print ("\na- Alta de Novedad")
     print ("b- Editar Novedad")
     print ("c- Eliminar Novedad")
     print ("d- Ver Novedades")
@@ -1991,7 +2348,7 @@ def menuGestionNovedades() :
 def menu_gestion_de_vuelos() :
     cleanScreen()
     print("\n... MENU: GESTIÓN DE VUELOS ...")
-    print("a. Crear Vuelo")
+    print("\na. Crear Vuelo")
     print("b. Modificar Vuelo")
     print("c. Eliminar Vuelo")
     print("d. Volver")
@@ -2000,7 +2357,7 @@ def menu_gestion_de_vuelos() :
 def menu_gestion_de_promociones() :
     cleanScreen()
     print("\n... MENU: GESTIÓN DE PROMOCIONES ...")
-    print("a. Crear Promoción")
+    print("\na. Crear Promoción")
     print("b. Modificar Promoción")
     print("c. Eliminar Promoción")
     print("d. Volver")
@@ -2009,7 +2366,7 @@ def menu_gestion_de_promociones() :
 def menu_gestion_de_reportes_Ceo() :
     cleanScreen()
     print("\n... MENU: GESTIÓN DE REPORTES ...")
-    print("a. Reporte de Ventas de mi Aerolínea")
+    print("\na. Reporte de Ventas de mi Aerolínea")
     print("b. Reporte de Ocupación de Vuelos de mi Aerolínea")
     print("c. Volver")
 
@@ -2017,7 +2374,7 @@ def menu_gestion_de_reportes_Ceo() :
 def menu_ceo() :
     cleanScreen()
     print ("\n... MENU CEO ...")
-    print("1 - Gestión de Vuelos")
+    print("\n1 - Gestión de Vuelos")
     print("2 - Gestión de Promociones")
     print("3 - Reportes")
     print("4 - Cerrar Sesión\n")
@@ -2026,7 +2383,7 @@ def menu_ceo() :
 def menu_gestion_reservas() :
     cleanScreen()
     print("\n... MENU: GESTIÓN DE RESERVAS ...")
-    print("a. Consultar Reservas")
+    print("\na. Consultar Reservas")
     print("b. Cancelar/Confirmar Reservas")
     print("c. Volver")
 
@@ -2034,7 +2391,7 @@ def menu_gestion_reservas() :
 def menu_pasajero() :
     cleanScreen()
     print ("\n... MENU PASAJEROS ...")
-    print("1 - Buscar Vuelos")
+    print("\n1 - Buscar Vuelos")
     print("2 - Buscar asientos")
     print("3 - Reservar Vuelos")
     print("4 - Gestionar Reservas")
@@ -2098,7 +2455,7 @@ def enConstruccion() :
 
 def confirmarDB() :
     
-    global archFisicoAerolineas, archFisicoNovedades, archFisicoPromociones, archFisicoReservas, archFisicoUsuarios, archFisicoVuelos
+    global archFisicoAerolineas, archFisicoNovedades, archFisicoPromociones, archFisicoReservas, archFisicoUsuarios, archFisicoVuelos, tamRegistros, tamRegistrosAerolineas
 
     valida_aerolineas = os.path.exists(archFisicoAerolineas)
     valida_novedades = os.path.exists(archFisicoNovedades)
@@ -2110,7 +2467,16 @@ def confirmarDB() :
     if valida_aerolineas == False :
         archLogicoAerolineas = open(archFisicoAerolineas, "w+b")
         archLogicoAerolineas.close()
-        
+    else :
+        tamArchivo = os.path.getsize(archFisicoAerolineas) #pregunto tamaño de archivo
+        tamArchivo = int(tamArchivo) #convierto en entero tamaño de archivo
+        if tamArchivo > 0 :
+            archLogicoAerolineas = open(archFisicoAerolineas, "r+b")
+            archLogicoAerolineas.seek(0,0) #posiciono puntero al inicio de archivo
+            regAerolineas = pickle.load(archLogicoAerolineas) #Traigo primer usuario
+            tamRegistrosAerolineas = archLogicoAerolineas.tell() #pregunto donde esta el puntero y guardo
+            archLogicoAerolineas.close()
+            
     if valida_novedades == False :
         archLogicoNovedades = open(archFisicoNovedades, "w+b")
         archLogicoNovedades.close()
@@ -2126,61 +2492,24 @@ def confirmarDB() :
     if valida_usuarios == False  :
         archLogicoUsuarios = open(archFisicoUsuarios, "w+b")
         archLogicoUsuarios.close()
+    else :
+        tamArchivo = os.path.getsize(archFisicoUsuarios) #pregunto tamaño de archivo
+        tamArchivo = int(tamArchivo) #convierto en entero tamaño de archivo
+        if tamArchivo > 0 :
+            archLogicoUsuarios = open(archFisicoUsuarios, "r+b")
+            archLogicoUsuarios.seek(0,0) #posiciono puntero al inicio de archivo
+            regUsuarios = pickle.load(archLogicoUsuarios) #Traigo primer usuario
+            tamRegistros = archLogicoUsuarios.tell() #pregunto donde esta el puntero y guardo
+            archLogicoUsuarios.close()
         
     if valida_vuelos == False :
         archLogicoVuelos = open(archFisicoVuelos, "w+b")
         archLogicoVuelos.close()
 
-def funC1A() :
-    global archLogicoUsuarios, regUsuarios, resp_buscarUsuario_estado, resp_buscarUsuario_posicion
-    
-    wl_func1a = True
-    while wl_func1a == True :
-        cleanScreen()
-        print()
-        print("1 - Cambiar Rol de un Usuario")
-        print("2 - Cambiar Estado de un Usuario")
-        print("3 - Listar Usuarios")
-        print("4 - Salir")
-
-        var_input = input("\nIngrese opcion")
-        var_input = int(var_input)
-        
-        archLogicoUsuarios = open(archFisicoUsuarios, "r+b")
-        archLogicoUsuarios.seek(0,0) #posiciono puntero al inicio de archivo
-        regUsuarios = pickle.load(archLogicoUsuarios) #Traigo primer usuario
-        tamRegistro = archLogicoUsuarios.tell() #pregunto donde esta el puntero y guardo
-        tamArchivo = os.path.getsize(archFisicoUsuarios) #pregunto tamaño de archivo
-        tamArchivo = int(tamArchivo) #convierto en entero tamaño de archivo
-        cantRegistros = tamArchivo//tamRegistro #calculo cantidad de registros
-        
-        if var_input >= 1 and var_input <=4 :
-                
-        
-            print("==================================================================================")
-            print(" LISTADO DE USUARIOS REGISTRADOS")
-            print("==================================================================================")
-            print("{:<20} {:<13} {:<30} {:<15} {:<1}".format("USUARIO","ROL","EMAIL","TELEFONO","ESTADO"))
-            print("------------------------------------------------------------------------------------------------------")
-    
-            for i in range (0, cantRegistros) : #recorro archivo buscando al usuario
-                archLogicoUsuarios.seek(i*tamRegistro, 0)
-                regUsuarios = pickle.load(archLogicoUsuarios)
-                nombreUsuario = regUsuarios.nombreUsuario[:20]
-                tipoUsuario = regUsuarios.tipoUsuario
-                emailUsuario = regUsuarios.emailUsuario[:30]
-                telefonoUsuario = regUsuarios.telefonoUsuario[:15]
-                estado = regUsuarios.estado
-            
-                print("{:<20} {:<13} {:<30} {:<15} {:<1}".format(nombreUsuario, tipoUsuario, emailUsuario, telefonoUsuario, estado))
-    
-    archLogicoUsuarios.close()
-
 def listUsuarios() :
+    global archFisicoUsuarios, regUsuarios, roles
     
     cleanScreen()
-    
-    global archLogicoUsuarios, regUsuarios, resp_buscarUsuario_estado, resp_buscarUsuario_posicion
     
     archLogicoUsuarios = open(archFisicoUsuarios, "r+b")
     archLogicoUsuarios.seek(0,0) #posiciono puntero al inicio de archivo
@@ -2193,22 +2522,193 @@ def listUsuarios() :
     print("==================================================================================")
     print(" LISTADO DE USUARIOS REGISTRADOS")
     print("==================================================================================")
-    print("{:<20} {:<13} {:<30} {:<15} {:<1}".format("USUARIO", "ROL","EMAIL","TELEFONO","ESTADO"))
+    print("{:<6} {:<20} {:<13} {:<30} {:<15} {:<1}".format("COD", "USUARIO", "ROL","EMAIL","TELEFONO","ESTADO"))
     print("------------------------------------------------------------------------------------------------------")
-    
+
     for i in range (0, cantRegistros) : #recorro archivo buscando al usuario
-            archLogicoUsuarios.seek(i*tamRegistro, 0)
-            regUsuarios = pickle.load(archLogicoUsuarios)
-            nombreUsuario = regUsuarios.nombreUsuario[:20]
-            tipoUsuario = regUsuarios.tipoUsuario
-            emailUsuario = regUsuarios.emailUsuario[:30]
-            telefonoUsuario = regUsuarios.telefonoUsuario[:15]
-            estado = regUsuarios.estado
-            
-            print("{:<20} {:<13} {:<30} {:<15} {:<1}".format(nombreUsuario, tipoUsuario, emailUsuario, telefonoUsuario, estado))
-    
+        archLogicoUsuarios.seek(i*tamRegistro, 0)
+        regUsuarios = pickle.load(archLogicoUsuarios)
+        cod = regUsuarios.codUsuario
+        nombreUsuario = regUsuarios.nombreUsuario[:20]
+        tipo = int(regUsuarios.tipoUsuario)
+        tipoUsuario = roles[tipo]
+        emailUsuario = regUsuarios.emailUsuario[:30]
+        telefonoUsuario = regUsuarios.telefonoUsuario[:15]
+        estado = regUsuarios.estado
+        
+        print("{:<6} {:<20} {:<13} {:<30} {:<15} {:<1}".format(cod, nombreUsuario, tipoUsuario, emailUsuario, telefonoUsuario, estado))
+
+    print("------------------------------------------------------------------------------------------------------")
     archLogicoUsuarios.close()
+    print()
     pausa()
+
+def uc() :
+    global archFisicoUsuarios, regUsuarios
+    
+    cleanScreen()
+    
+    archLogicoUsuarios = open(archFisicoUsuarios, "r+b")
+    archLogicoUsuarios.seek(0,0) #posiciono puntero al inicio de archivo
+    regUsuarios = pickle.load(archLogicoUsuarios) #Traigo primer usuario
+    tamRegistro = archLogicoUsuarios.tell() #pregunto donde esta el puntero y guardo
+    tamArchivo = os.path.getsize(archFisicoUsuarios) #pregunto tamaño de archivo
+    tamArchivo = int(tamArchivo) #convierto en entero tamaño de archivo
+    cantRegistros = tamArchivo//tamRegistro #calculo cantidad de registros
+    
+    print("==================================================================================")
+    print(" LISTADO DE USUARIOS REGISTRADOS")
+    print("==================================================================================")
+    print("{:<6} {:<20} {:<8} {:<1}".format("COD", "USUARIO", "CONTRASEÑA", "ESTADO"))
+    print("------------------------------------------------------------------------------------------------------")
+
+    for i in range (0, cantRegistros) : #recorro archivo buscando al usuario
+        archLogicoUsuarios.seek(i*tamRegistro, 0)
+        regUsuarios = pickle.load(archLogicoUsuarios)
+        cod = regUsuarios.codUsuario
+        nombreUsuario = regUsuarios.nombreUsuario[:20]
+        claveUsuario = regUsuarios.claveUsuario
+        estado = regUsuarios.estado
+        
+        print("{:<6} {:<20} {:<8} {:<1}".format(cod, nombreUsuario, claveUsuario, estado))
+
+    print("------------------------------------------------------------------------------------------------------")
+    archLogicoUsuarios.close()
+    print()
+    pausa()
+
+def traerUser(posicion : int) :
+    global archLogicoUsuarios, regUsuarios, tamRegistros
+    
+    archLogicoUsuarios = open(archFisicoUsuarios, "r+b")
+    archLogicoUsuarios.seek(posicion*tamRegistros, 0)
+    regUsuarios = pickle.load(archLogicoUsuarios)
+    archLogicoUsuarios.close()
+    return(regUsuarios)
+
+def funC1A() :
+    global archLogicoUsuarios, regUsuarios, resp_buscarUsuario_posicion, resp_buscarEmail_posicion, roles, tamRegistros
+    
+    wl_func1a = True
+    while wl_func1a == True :
+        cleanScreen()
+        print()
+        print("1 - Modificar Usuario")
+        print("2 - Listar Usuarios")
+        print("3 - Salir")
+
+        var_input = input("\nIngrese opcion: ")
+        
+        if var_input == "1" or var_input == "2" or  var_input == "3" :
+            
+            archLogicoUsuarios = open(archFisicoUsuarios, "r+b")
+            
+            if var_input == "1" :
+                wl_uno= True
+                while wl_uno == True :
+                    cleanScreen()
+                    print()
+                    print("1 - Buscar por Codigo de Usuario")
+                    print("2 - Buscar por Usuario")
+                    print("3 - Buscar por Email Usuario")
+
+                    buscar = input("\nIngrese opcion: ")
+                    
+                    usuarioaeditar = Usuarios()
+                
+                    if buscar == "1" or buscar == "2" or buscar == "3" :
+                        if buscar == "1" :
+                            cleanScreen()
+                            codigoBuscado = input("Ingrese Codigo de Usuario: ")
+                            codigoBuscado = int(codigoBuscado)
+                            usuarioaeditar = traerUser(codigoBuscado)
+                        elif buscar == "2" :
+                            cleanScreen()
+                            usuarioBuscado = input("Ingrese Usuario: ")
+                            usuarioBuscado = usuarioBuscado.upper()
+                            resultado = buscarUsuario(usuarioBuscado)
+                            posicion = resp_buscarUsuario_posicion
+                            usuarioaeditar = traerUser(posicion)
+                        elif buscar == "3" :
+                            cleanScreen()
+                            emailBuscado = input("Ingrese Email: ")
+                            emailBuscado = emailBuscado.upper()
+                            resultado =  buscarEmail(emailBuscado)
+                            posicion = resp_buscarEmail_posicion
+                            usuarioaeditar = traerUser(posicion)
+                    else :
+                        opcionValida()
+
+                    cleanScreen()
+                    print()
+                    print("1 - Editar Rol de Usuario")
+                    print("2 - Editar Estado de Usuario")
+                    print("3 - Salir")
+                    
+                    wl_edita = input("\nIngrese opcion: ")
+                    if wl_edita == "1" or wl_edita == "2" or wl_edita == "3" :
+                        if wl_edita == "1" :
+                            wl_rol = True
+                            while wl_rol == True :
+                                cleanScreen()
+                                print("1 - Administrador")
+                                print("2 - Ceo")
+                                print("3 - Usuario")
+                            
+                                op_ingresado = input("\nIngrese Rol de Usuario: ")
+                                
+                                if op_ingresado == "1" or op_ingresado == "2" or op_ingresado == "3" :
+                                    op_ingresado = int(op_ingresado)
+                                    rolNuevo = roles[op_ingresado - 1]
+                                    rolNuevo = rolNuevo.ljust(13," ")
+                                    usuarioaeditar.tipoUsuario = rolNuevo
+                                    
+                                    
+                    
+                    
+                                    wl_rol = False
+                                    wl_uno = False
+                                else :
+                                    opcionValida()
+                                    
+                        elif wl_edita == "2" :
+                            wl_estado = True
+                            while wl_estado == True :
+                                cleanScreen()
+                                print("A - Activo")
+                                print("B - Baja")
+
+                                op_ingresado = input("\nIngrese Estado de Usuario: ")
+                                op_ingresado = op_ingresado.upper()
+                                
+                                if op_ingresado == "A" or op_ingresado == "B" :
+                                    usuarioaeditar.estado = op_ingresado
+                                    wl_estado = False
+                                    wl_uno = False
+                                else :
+                                    opcionValida()
+                        else :
+                            wl_uno = False
+                    else :
+                        opcionValida()
+                        
+                    print("Ahora voy a mandar info")
+                    print(posicion)
+                    pausa()
+                    
+                    archLogicoUsuarios.seek(posicion*tamRegistros,0)
+                    pickle.dump(usuarioaeditar, archLogicoUsuarios)
+                    archLogicoUsuarios.flush()
+                    archLogicoUsuarios.close()
+                
+                    
+                     
+            elif var_input == "2" :
+                listUsuarios()
+            else :
+                wl_func1a = False
+        else :
+            opcionValida()
 
 # Inicio del sistema ===================================================================================================================
 
@@ -2221,12 +2721,14 @@ while iniciodesistema == True :
     
     preSelect = input("\nSeleccione una opción: ")
     
-    if preSelect == "1" or preSelect == "2" or preSelect == "3" or preSelect == "C1A" or preSelect == "LU" :
+    if preSelect == "1" or preSelect == "2" or preSelect == "3" or preSelect == "C1A" or preSelect == "LU" or preSelect == "LA" or preSelect == "UC" :
         if preSelect == "1" :
             registro_usuarios()
         elif preSelect == "2" :
+            id_user = Log()
             id_user = iniciosesion()
-            if id_user < 10 and id_user >= 0 :
+            resultadologgueo = id_user.estado
+            if resultadologgueo == True :
                 accion(id_user)
         elif preSelect == "3" :
             iniciodesistema = False
@@ -2234,6 +2736,11 @@ while iniciodesistema == True :
             funC1A()
         elif preSelect == "LU" :
             listUsuarios()
+        elif preSelect == "LA" :
+            listarAerolineas()
+            pausa()
+        elif preSelect == "UC" :
+            uc()
     else :
         opcionValida()
 
@@ -2246,5 +2753,3 @@ while iniciodesistema == True :
 #   Galarza Juan Cruz, Legajo: 56291
 #   Pesenti Macarena Luzmila, Legajo: 55754
 #======================================================================================================================================
-
-
